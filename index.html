@@ -106,9 +106,11 @@ button:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
 .dates.open{display:block;animation:hit2 .3s ease-out}
 @keyframes hit2{from{opacity:0;transform:translateY(8px)}}
 .dates p{margin:0 0 14px;max-width:38em}
-.mon{font-family:"Special Elite",monospace;font-size:15px;color:#5b574f;margin:14px 0 8px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{min-height:44px;padding:0 14px;border-radius:22px;background:transparent;color:var(--pink);border:2px solid #1b1a1755;box-shadow:none;font:600 15px Archivo,sans-serif;white-space:nowrap}
+.months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,3vw,24px);margin-top:6px}
+.mon{font-family:Anton,Impact,sans-serif;font-size:20px;margin:0 0 6px}
+.wk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.wk>span{font-family:"Special Elite",monospace;font-size:13px;color:#5b574f;text-align:center}
+.chip{min-height:38px;width:100%;padding:0;border-radius:6px;background:transparent;color:var(--pink);border:2px solid #1b1a1755;box-shadow:none;font:600 15px Archivo,sans-serif;white-space:nowrap}
 .chip:hover{background:#1b1a1710}
 .chip:active{transform:none;box-shadow:none}
 .chip[aria-pressed=true]{background:var(--pink);color:var(--paper);border-color:var(--pink)}
@@ -124,14 +126,18 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .who-am label{font-family:"Special Elite",monospace;font-size:15px}
 .who-am select{font:600 16px Archivo,sans-serif;min-height:44px;padding:0 10px;border:2px solid #1b1a1755;border-radius:4px;background:#fff;color:var(--pink)}
 .avail{background:#1f2321;border-top:1px solid #333a37;border-bottom:1px solid #333a37}
-.avn{color:var(--dim);margin:0 0 18px}
-.rows{display:grid;gap:10px}
-.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:4px 12px;align-items:center;padding:10px 12px;border-radius:4px;background:#181b1a}
+.avail h2{font-size:clamp(24px,3.5vw,30px)}
+.avn{color:var(--dim);margin:0 0 12px;font-size:15px}
+.rows{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:6.5em minmax(0,1fr) 2.6em;gap:2px 10px;align-items:center;padding:6px 10px;border-radius:4px;background:#181b1a}
+.more{margin-top:8px;color:var(--dim);font-size:15px}
+.more summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
+.more .rows{margin-top:6px}
 .row .d{font-weight:600;white-space:nowrap}
-.row .bar{height:12px;background:#2c3230;border-radius:6px;overflow:hidden}
+.row .bar{height:8px;background:#2c3230;border-radius:6px;overflow:hidden}
 .row .bar i{display:block;height:100%;background:var(--dim);border-radius:6px}
-.row .c{text-align:right;font-family:Anton,Impact,sans-serif;font-size:20px;white-space:nowrap}
-.row .who{grid-column:1/-1;color:var(--dim);font-size:15px}
+.row .c{text-align:right;font-family:Anton,Impact,sans-serif;font-size:17px;white-space:nowrap}
+.row .who{grid-column:1/-1;color:var(--dim);font-size:13px}
 .row.top{background:var(--paper);color:var(--pink)}
 .row.top .bar{background:#1b1a1722}.row.top .bar i{background:var(--red)}
 .row.top .who{color:#5b574f}
@@ -170,9 +176,9 @@ footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);
     </div>
 
     <section class="dates" id="dates" aria-label="Elige fechas">
-      <h2>¿Qué días te van bien?</h2>
+      <h2 style="margin-bottom:6px">¿Qué días te van bien?</h2>
       <div class="who-am"><label for="yo">¿Quién eres?</label><select id="yo"><option value="">Elige tu nombre</option><option>Emilio</option><option>Maika</option><option>Juanka</option><option>Mónica</option><option>Miguel</option><option>Tam</option></select></div>
-      <p>Marca todos los fines de semana que puedas y guarda. Tus fechas aparecerán en la disponibilidad del escuadrón y, entre todos, encontraremos el día.</p>
+      <p>Marca los días que te van bien (viernes, sábados y domingos) y guarda. Aparecerán en la disponibilidad del escuadrón.</p>
       <div id="cal"></div>
       <div class="other">
         <label for="od">¿Otro día?</label>
@@ -182,14 +188,12 @@ footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);
       <p class="sum" id="sum">Aún no has marcado ningún día.</p>
       <div class="send">
         <button type="button" id="save" disabled>Guardar mis fechas</button>
-        <button type="button" class="ghost" id="wa" disabled>Avisar por WhatsApp</button>
-        <button type="button" class="ghost" id="cp" disabled>Copiar mensaje</button>
       </div>
     </section>
   </article>
 </main>
 <section class="avail" id="avs">
-  <div class="band" style="padding-block:clamp(28px,5vw,48px)">
+  <div class="band" style="padding-block:clamp(20px,4vw,32px)">
     <h2>Disponibilidad del escuadrón</h2>
     <p class="avn" id="avn">Cargando respuestas…</p>
     <div class="rows" id="av"></div>
@@ -299,21 +303,16 @@ footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);
   const HN={emilio:'Emilio',maika:'Maika',juanka:'Juanka',monica:'Mónica',miguel:'Miguel',tam:'Tam'};
   if(HN[location.hash.slice(1).toLowerCase()])yo.value=HN[location.hash.slice(1).toLowerCase()];
   let resp=[];
-  const sel=new Map(),cal=document.getElementById('cal'),sum=document.getElementById('sum'),wa=document.getElementById('wa'),cp=document.getElementById('cp');
+  const sel=new Map(),cal=document.getElementById('cal'),sum=document.getElementById('sum');
   const fmt=d=>['dom','lun','mar','mié','jue','vie','sáb'][d.getDay()]+' '+d.getDate()+' '+['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()];
   const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const months={};
   for(let d=new Date(2027,0,7);d<=new Date(2027,2,31);d.setDate(d.getDate()+1)){
-    if(d.getDay()===6||d.getDay()===0){const m=d.toLocaleDateString('es-ES',{month:'long'});(months[m]=months[m]||[]).push(new Date(d));}
+    if(d.getDay()===5||d.getDay()===6||d.getDay()===0){const m=d.toLocaleDateString('es-ES',{month:'long'});(months[m]=months[m]||[]).push(new Date(d));}
   }
-  cal.innerHTML=Object.entries(months).map(([m,ds])=>`<p class="mon">${m[0].toUpperCase()+m.slice(1)}</p><div class="chips">${ds.map(d=>`<button type="button" class="chip" aria-pressed="false" data-k="${key(d)}">${fmt(d)}</button>`).join('')}</div>`).join('');
-  const text=()=>{
-    const w=document.getElementById('yo').value;
-    const ds=[...sel.entries()].sort((a,b)=>a[0]<b[0]?-1:1).map(e=>e[1]);
-    return '¡Misión zombie aceptada! 🧟'+(w?' Soy '+w+'.':'')+' Para ir a Zero Latency me van bien: '+ds.join(', ')+'.';
-  };
+  cal.innerHTML='<div class="months">'+Object.entries(months).map(([m,ds])=>`<div><p class="mon">${m[0].toUpperCase()+m.slice(1)}</p><div class="wk"><span>vie</span><span>sáb</span><span>dom</span>${'<i></i>'.repeat({5:0,6:1,0:2}[ds[0].getDay()])}${ds.map(d=>`<button type="button" class="chip" aria-pressed="false" aria-label="${fmt(d)}" data-k="${key(d)}">${d.getDate()}</button>`).join('')}</div></div>`).join('')+'</div>';
   const upd=()=>{
-    const n=sel.size;wa.disabled=cp.disabled=!n;sv.disabled=!n||!yo.value;
+    const n=sel.size;sv.disabled=!n||!yo.value;
     sum.textContent=n?n+(n===1?' día marcado: ':' días marcados: ')+[...sel.entries()].sort((a,b)=>a[0]<b[0]?-1:1).map(e=>e[1]).join(', '):'Aún no has marcado ningún día.';
   };
   cal.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k,on=b.getAttribute('aria-pressed')!=='true';
@@ -329,7 +328,9 @@ footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);
     avn.textContent=names.length?'Han respondido '+names.length+' de 6: '+names.join(', ')+'.':'Todavía nadie ha marcado fechas. Acepta la misión y sé el primero.';
     if(!ks.length){av.innerHTML='';return}
     const max=Math.max(...ks.map(k=>by[k].length));
-    av.innerHTML=ks.map(k=>{const n=by[k].length,top=n===max;return `<div class="row${top?' top':''}"><span class="d">${fk(k)}</span><span class="bar"><i style="width:${Math.min(100,n/6*100)}%"></i></span><span class="c">${n}/6</span><span class="who">${esc(by[k].join(', '))}${top?'<span class="fav">'+(n===6?'¡Todos pueden!':'La favorita')+'</span>':''}</span></div>`}).join('');
+    const rank=[...ks].sort((a,b)=>by[b].length-by[a].length||(a<b?-1:1)),top3=rank.slice(0,3),rest=rank.slice(3).sort();
+    const row=k=>{const n=by[k].length,top=n===max;return `<div class="row${top?' top':''}"><span class="d">${fk(k)}</span><span class="bar"><i style="width:${Math.min(100,n/6*100)}%"></i></span><span class="c">${n}/6</span><span class="who">${esc(by[k].join(', '))}${top?'<span class="fav">'+(n===6?'¡Todos pueden!':'La favorita')+'</span>':''}</span></div>`};
+    av.innerHTML=top3.map(row).join('')+(rest.length?`<details class="more"><summary>Ver ${rest.length} fecha${rest.length>1?'s':''} más</summary><div class="rows">${rest.map(row).join('')}</div></details>`:'');
   };
   const mine=()=>{const r=resp.find(x=>x.nombre===yo.value);if(!r)return;sel.clear();cal.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));
     r.fechas.forEach(k=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return;sel.set(k,fk(k));const c=cal.querySelector(`[data-k="${k}"]`);if(c)c.setAttribute('aria-pressed','true')});upd();};
@@ -338,15 +339,13 @@ footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);
   else fetch(API).then(r=>r.json()).then(d=>{resp=d.respuestas||[];render();mine()}).catch(()=>{avn.textContent='No se han podido cargar las respuestas. Prueba a recargar la página.'});
   yo.addEventListener('change',()=>{mine();upd()});
   sv.addEventListener('click',()=>{
-    if(!ready){sum.textContent='La disponibilidad aún no está conectada. Usa WhatsApp mientras tanto.';return}
+    if(!ready){sum.textContent='La disponibilidad aún no está conectada.';return}
     sv.disabled=true;sv.textContent='Guardando…';
     fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({nombre:yo.value,fechas:[...sel.keys()]})})
       .then(r=>r.json()).then(d=>{if(!d.ok)throw 0;resp=d.respuestas||[];render();sv.textContent='¡Guardado!';sum.textContent='Fechas guardadas. Ya salen en la disponibilidad del escuadrón.';
         document.getElementById('avs').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>{sv.textContent='Guardar mis fechas';upd()},2500)})
-      .catch(()=>{sv.textContent='Guardar mis fechas';upd();sum.textContent='No se han podido guardar. Inténtalo otra vez o avisa por WhatsApp.'});
+      .catch(()=>{sv.textContent='Guardar mis fechas';upd();sum.textContent='No se han podido guardar. Inténtalo otra vez en un momento.'});
   });
-  wa.addEventListener('click',()=>{window.open('https://wa.me/?text='+encodeURIComponent(text()),'_blank');});
-  cp.addEventListener('click',()=>{const t=text();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{cp.textContent='¡Copiado!';setTimeout(()=>cp.textContent='Copiar mensaje',1800)}).catch(()=>{sum.textContent=t});});
   btn.addEventListener('click',()=>{
     st.innerHTML='MISIÓN<br>ACEPTADA';
     st.classList.remove('on');void st.offsetWidth;st.classList.add('on');
