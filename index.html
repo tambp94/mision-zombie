@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Misión zombie de Reyes</title>
-<meta name="claude:search" content="Invitación de regalo de Reyes a una sesión de realidad virtual de 30 minutos cazando zombies en Zero Latency Terrassa. Página con aspecto de orden de misión sobre una escena nocturna de ciudad en ruinas con zombies y luna roja. Incluye los detalles de la sesión, unas normas en broma, fichas del escuadrón, un minijuego de disparar a zombies y un botón para aceptar la misión. Parecido a un vale regalo, cupón o entrada.">
+<meta name="claude:search" content="Invitación de regalo de Reyes a una sesión de realidad virtual de 30 minutos cazando zombies en Zero Latency Terrassa. Página con aspecto de orden de misión sobre una escena nocturna de ciudad en ruinas con zombies y luna roja. Incluye los detalles de la sesión, unas normas en broma, fichas del escuadrón, un minijuego de disparar a zombies y un botón para aceptar la misión y elegir fechas, con un resumen de la disponibilidad de todo el grupo. Parecido a un vale regalo, cupón o entrada.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Special+Elite&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -102,6 +102,40 @@ button:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
 .msg{font-family:"Special Elite",monospace;font-size:15px;color:#5b574f}
 .paper .head-row{padding-right:clamp(0px,20vw,170px)}
 @media(max-width:600px){.paper .head-row{padding-right:0}.stamp{position:static;display:inline-block;margin:0 0 14px}}
+.dates{display:none;margin-top:26px;padding-top:22px;border-top:2px dashed #1b1a1740}
+.dates.open{display:block;animation:hit2 .3s ease-out}
+@keyframes hit2{from{opacity:0;transform:translateY(8px)}}
+.dates p{margin:0 0 14px;max-width:38em}
+.mon{font-family:"Special Elite",monospace;font-size:15px;color:#5b574f;margin:14px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:22px;background:transparent;color:var(--pink);border:2px solid #1b1a1755;box-shadow:none;font:600 15px Archivo,sans-serif;white-space:nowrap}
+.chip:hover{background:#1b1a1710}
+.chip:active{transform:none;box-shadow:none}
+.chip[aria-pressed=true]{background:var(--pink);color:var(--paper);border-color:var(--pink)}
+.other{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 0}
+.other label{font-family:"Special Elite",monospace;font-size:15px}
+.other input{font:16px Archivo,sans-serif;min-height:44px;padding:0 10px;border:2px solid #1b1a1755;border-radius:4px;background:#fff;color:var(--pink)}
+.sum{font-family:"Special Elite",monospace;font-size:15px;margin:18px 0 12px;min-height:1.5em}
+.send{display:flex;flex-wrap:wrap;gap:10px}
+.ghost{background:transparent;color:var(--pink);border:2px solid var(--pink);box-shadow:none}
+.ghost:hover{background:#1b1a1710}
+button:disabled{opacity:.45;cursor:not-allowed}
+.who-am{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 6px}
+.who-am label{font-family:"Special Elite",monospace;font-size:15px}
+.who-am select{font:600 16px Archivo,sans-serif;min-height:44px;padding:0 10px;border:2px solid #1b1a1755;border-radius:4px;background:#fff;color:var(--pink)}
+.avail{background:#1f2321;border-top:1px solid #333a37;border-bottom:1px solid #333a37}
+.avn{color:var(--dim);margin:0 0 18px}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:4px 12px;align-items:center;padding:10px 12px;border-radius:4px;background:#181b1a}
+.row .d{font-weight:600;white-space:nowrap}
+.row .bar{height:12px;background:#2c3230;border-radius:6px;overflow:hidden}
+.row .bar i{display:block;height:100%;background:var(--dim);border-radius:6px}
+.row .c{text-align:right;font-family:Anton,Impact,sans-serif;font-size:20px;white-space:nowrap}
+.row .who{grid-column:1/-1;color:var(--dim);font-size:15px}
+.row.top{background:var(--paper);color:var(--pink)}
+.row.top .bar{background:#1b1a1722}.row.top .bar i{background:var(--red)}
+.row.top .who{color:#5b574f}
+.row .fav{display:inline-block;margin-left:6px;background:var(--red);color:#fff;font:600 12px Archivo,sans-serif;padding:2px 8px;border-radius:3px}
 footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);font-size:14px;padding:0 16px 40px}
 </style>
 <main class="order">
@@ -134,8 +168,33 @@ footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);
       <button id="ok" type="button">Acepto la misión</button>
       <span class="msg" id="msg" aria-live="polite"></span>
     </div>
+
+    <section class="dates" id="dates" aria-label="Elige fechas">
+      <h2>¿Qué días te van bien?</h2>
+      <div class="who-am"><label for="yo">¿Quién eres?</label><select id="yo"><option value="">Elige tu nombre</option><option>Emilio</option><option>Maika</option><option>Juanka</option><option>Mónica</option><option>Miguel</option><option>Tam</option></select></div>
+      <p>Marca todos los fines de semana que puedas y guarda. Tus fechas aparecerán en la disponibilidad del escuadrón y, entre todos, encontraremos el día.</p>
+      <div id="cal"></div>
+      <div class="other">
+        <label for="od">¿Otro día?</label>
+        <input type="date" id="od" min="2027-01-07" max="2027-06-30">
+        <button type="button" class="ghost" id="oadd">Añadir</button>
+      </div>
+      <p class="sum" id="sum">Aún no has marcado ningún día.</p>
+      <div class="send">
+        <button type="button" id="save" disabled>Guardar mis fechas</button>
+        <button type="button" class="ghost" id="wa" disabled>Avisar por WhatsApp</button>
+        <button type="button" class="ghost" id="cp" disabled>Copiar mensaje</button>
+      </div>
+    </section>
   </article>
 </main>
+<section class="avail" id="avs">
+  <div class="band" style="padding-block:clamp(28px,5vw,48px)">
+    <h2>Disponibilidad del escuadrón</h2>
+    <p class="avn" id="avn">Cargando respuestas…</p>
+    <div class="rows" id="av"></div>
+  </div>
+</section>
 
 <style>
 .band{max-width:1040px;margin:0 auto;padding:clamp(28px,5vw,56px) max(4vw,16px)}
@@ -200,7 +259,7 @@ footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);
     {k:'juanka',n:'Juanka',r:'Artillero pesado',i:'boom',a:'Lo más grande que haya',h:'Vaciar el cargador sin pestañear',d:'Recargar justo cuando más falta hace'},
     {k:'monica',n:'Mónica',r:'Exploradora',i:'bolt',a:'Pistolas dobles',h:'Siempre la primera en llegar',d:'Ir tan rápido que deja atrás al equipo'},
     {k:'miguel',n:'Miguel',r:'Especialista en explosivos',i:'cross',a:'Granadas y buen humor',h:'Despejar pasillos enteros de una vez',d:'Celebrar las victorias antes de tiempo'},
-    {k:'tam',n:'Tam',r:'Estratega del escuadrón y hacker',i:'map',a:'Su portátil: abre puertas, apaga alarmas y lleva un plan B',h:'Pasarse el apocalipsis con un Ctrl+Z',d:'Encontrar fecha para seis personas, la misión más difícil del juego'}];
+    {k:'tam',n:'Tam',r:'Estratega y hacker',i:'map',a:'Su portátil y un plan B',h:'Pasarse el apocalipsis con un Ctrl+Z',d:'Encontrar fecha para seis personas, la misión más difícil del juego'}];
   const me=location.hash.slice(1).toLowerCase();
   document.getElementById('squad').innerHTML=squad.map(p=>`<article class="card${p.k&&p.k===me?' me':''}">${p.k&&p.k===me?'<span class="tag">Eres tú</span>':''}<svg viewBox="0 0 54 54" fill="#d7261e">${ico[p.i]}</svg><h3>${p.n}</h3><p class="role">${p.r}</p><dl><dt>Arma favorita</dt><dd>${p.a}</dd><dt>Habilidad especial</dt><dd>${p.h}</dd><dt>Punto débil</dt><dd>${p.d}</dd></dl></article>`).join('');
 
@@ -234,11 +293,66 @@ footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);
   const greet=()=>{const w=who[location.hash.slice(1).toLowerCase()];document.getElementById('t').textContent=w?w[0]+', estás '+w[1]+' a sobrevivir':'Estáis invitados a sobrevivir';};
   greet();window.addEventListener('hashchange',greet);
   const lines=['Misión aceptada. Empieza a calentar el dedo del gatillo.','Apuntado. Los zombies ya están nerviosos.','Hecho. Ahora toca escoger fecha en el grupo.'];
+
+  const API='https://script.google.com/macros/s/AKfycbyBVPrTAiDTqQZoL71aAofvgDu-b3kJifkRHEFcoQSTr_D_y_xI99DaHj22ecr3AVC86g/exec';
+  const yo=document.getElementById('yo'),sv=document.getElementById('save'),av=document.getElementById('av'),avn=document.getElementById('avn');
+  const HN={emilio:'Emilio',maika:'Maika',juanka:'Juanka',monica:'Mónica',miguel:'Miguel',tam:'Tam'};
+  if(HN[location.hash.slice(1).toLowerCase()])yo.value=HN[location.hash.slice(1).toLowerCase()];
+  let resp=[];
+  const sel=new Map(),cal=document.getElementById('cal'),sum=document.getElementById('sum'),wa=document.getElementById('wa'),cp=document.getElementById('cp');
+  const fmt=d=>['dom','lun','mar','mié','jue','vie','sáb'][d.getDay()]+' '+d.getDate()+' '+['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()];
+  const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const months={};
+  for(let d=new Date(2027,0,7);d<=new Date(2027,2,31);d.setDate(d.getDate()+1)){
+    if(d.getDay()===6||d.getDay()===0){const m=d.toLocaleDateString('es-ES',{month:'long'});(months[m]=months[m]||[]).push(new Date(d));}
+  }
+  cal.innerHTML=Object.entries(months).map(([m,ds])=>`<p class="mon">${m[0].toUpperCase()+m.slice(1)}</p><div class="chips">${ds.map(d=>`<button type="button" class="chip" aria-pressed="false" data-k="${key(d)}">${fmt(d)}</button>`).join('')}</div>`).join('');
+  const text=()=>{
+    const w=document.getElementById('yo').value;
+    const ds=[...sel.entries()].sort((a,b)=>a[0]<b[0]?-1:1).map(e=>e[1]);
+    return '¡Misión zombie aceptada! 🧟'+(w?' Soy '+w+'.':'')+' Para ir a Zero Latency me van bien: '+ds.join(', ')+'.';
+  };
+  const upd=()=>{
+    const n=sel.size;wa.disabled=cp.disabled=!n;sv.disabled=!n||!yo.value;
+    sum.textContent=n?n+(n===1?' día marcado: ':' días marcados: ')+[...sel.entries()].sort((a,b)=>a[0]<b[0]?-1:1).map(e=>e[1]).join(', '):'Aún no has marcado ningún día.';
+  };
+  cal.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k,on=b.getAttribute('aria-pressed')!=='true';
+    b.setAttribute('aria-pressed',on);if(on){const [y,m,d]=k.split('-').map(Number);sel.set(k,fmt(new Date(y,m-1,d)))}else sel.delete(k);upd();});
+  document.getElementById('oadd').addEventListener('click',()=>{const v=document.getElementById('od').value;if(!v)return;const [y,m,d]=v.split('-').map(Number);
+    sel.set(v,fmt(new Date(y,m-1,d)));const c=cal.querySelector(`[data-k="${v}"]`);if(c)c.setAttribute('aria-pressed','true');upd();});
+
+  const fk=k=>{const[y,m,d]=k.split('-').map(Number);return fmt(new Date(y,m-1,d))};
+  const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const render=()=>{
+    const by={};resp.forEach(r=>r.fechas.forEach(f=>{if(/^\d{4}-\d{2}-\d{2}$/.test(f))(by[f]=by[f]||[]).push(r.nombre)}));
+    const ks=Object.keys(by).sort(),names=resp.map(r=>r.nombre);
+    avn.textContent=names.length?'Han respondido '+names.length+' de 6: '+names.join(', ')+'.':'Todavía nadie ha marcado fechas. Acepta la misión y sé el primero.';
+    if(!ks.length){av.innerHTML='';return}
+    const max=Math.max(...ks.map(k=>by[k].length));
+    av.innerHTML=ks.map(k=>{const n=by[k].length,top=n===max;return `<div class="row${top?' top':''}"><span class="d">${fk(k)}</span><span class="bar"><i style="width:${Math.min(100,n/6*100)}%"></i></span><span class="c">${n}/6</span><span class="who">${esc(by[k].join(', '))}${top?'<span class="fav">'+(n===6?'¡Todos pueden!':'La favorita')+'</span>':''}</span></div>`}).join('');
+  };
+  const mine=()=>{const r=resp.find(x=>x.nombre===yo.value);if(!r)return;sel.clear();cal.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));
+    r.fechas.forEach(k=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return;sel.set(k,fk(k));const c=cal.querySelector(`[data-k="${k}"]`);if(c)c.setAttribute('aria-pressed','true')});upd();};
+  const ready=API.startsWith('https://');
+  if(!ready)avn.textContent='La disponibilidad aún no está conectada.';
+  else fetch(API).then(r=>r.json()).then(d=>{resp=d.respuestas||[];render();mine()}).catch(()=>{avn.textContent='No se han podido cargar las respuestas. Prueba a recargar la página.'});
+  yo.addEventListener('change',()=>{mine();upd()});
+  sv.addEventListener('click',()=>{
+    if(!ready){sum.textContent='La disponibilidad aún no está conectada. Usa WhatsApp mientras tanto.';return}
+    sv.disabled=true;sv.textContent='Guardando…';
+    fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({nombre:yo.value,fechas:[...sel.keys()]})})
+      .then(r=>r.json()).then(d=>{if(!d.ok)throw 0;resp=d.respuestas||[];render();sv.textContent='¡Guardado!';sum.textContent='Fechas guardadas. Ya salen en la disponibilidad del escuadrón.';
+        document.getElementById('avs').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>{sv.textContent='Guardar mis fechas';upd()},2500)})
+      .catch(()=>{sv.textContent='Guardar mis fechas';upd();sum.textContent='No se han podido guardar. Inténtalo otra vez o avisa por WhatsApp.'});
+  });
+  wa.addEventListener('click',()=>{window.open('https://wa.me/?text='+encodeURIComponent(text()),'_blank');});
+  cp.addEventListener('click',()=>{const t=text();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{cp.textContent='¡Copiado!';setTimeout(()=>cp.textContent='Copiar mensaje',1800)}).catch(()=>{sum.textContent=t});});
   btn.addEventListener('click',()=>{
     st.innerHTML='MISIÓN<br>ACEPTADA';
     st.classList.remove('on');void st.offsetWidth;st.classList.add('on');
     msg.textContent=lines[Math.floor(Math.random()*lines.length)];
     btn.textContent='Misión aceptada';
+    const dt=document.getElementById('dates');if(!dt.classList.contains('open')){dt.classList.add('open');dt.scrollIntoView({behavior:'smooth',block:'start'});}
   });
 }
 </script>
