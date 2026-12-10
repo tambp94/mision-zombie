@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Misión zombie de Reyes</title>
-<meta name="claude:search" content="Invitación de regalo de Reyes a una sesión de realidad virtual de 30 minutos cazando zombies en Zero Latency Terrassa. Página con aspecto de orden de misión sobre una escena nocturna de ciudad en ruinas con zombies y luna roja. Incluye los detalles de la sesión, unas normas en broma, fichas del escuadrón, un minijuego de disparar a zombies y un botón para aceptar la misión y elegir fechas, con un resumen de la disponibilidad de todo el grupo. Parecido a un vale regalo, cupón o entrada.">
+<meta name="claude:search" content="Invitación de regalo de Reyes a una sesión de realidad virtual de 30 minutos cazando zombies en Zero Latency Terrassa. Página con aspecto de orden de misión sobre una escena nocturna de ciudad en ruinas con zombies y luna roja. Incluye los detalles de la sesión, unas normas en broma, fichas del escuadrón, un minijuego de disparar a zombies con ranking y un botón para aceptar la misión y elegir fechas, con un resumen de la disponibilidad de todo el grupo. Parecido a un vale regalo, cupón o entrada.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Special+Elite&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -147,6 +147,31 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .pnames button{width:100%}
 .skip{display:block;margin:14px auto 0;background:none;border:0;box-shadow:none;color:#5b574f;font:15px Archivo,sans-serif;text-decoration:underline;min-height:44px}
 .skip:hover{background:none;color:var(--pink)}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;max-width:520px;margin:0 auto 14px}
+.pd{text-align:center}
+.pd .nm{display:block;font:600 16px Archivo,sans-serif;overflow-wrap:anywhere}
+.pd .z{display:block;font-family:Anton,Impact,sans-serif;font-size:26px;line-height:1.1}
+.pd .z small{font:13px Archivo,sans-serif;color:var(--dim);margin-left:3px}
+.pd .pt{font:13px Archivo,sans-serif;color:var(--dim);display:block;margin-bottom:6px}
+.pd .step{border-radius:4px 4px 0 0;display:grid;place-items:center;font-family:Anton,Impact,sans-serif;font-size:30px;color:var(--pink);background:#b8b3a6}
+.p1 .step{height:120px;background:var(--paper);box-shadow:inset 0 -6px 0 var(--red)}
+.p2 .step{height:86px}
+.p3 .step{height:62px;background:#8f8a7f}
+.pd.empty .nm,.pd.empty .z{color:var(--dim)}
+.pd.me .nm{color:var(--red)}
+.rkh{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:26px;margin:28px 0 10px}
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:6px;font:600 16px Archivo,sans-serif}
+.rank li{margin:0}
+.rank li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 12px;border-radius:4px;background:#1f2321}
+.rank .pos{font-family:Anton,Impact,sans-serif;font-size:20px;color:var(--dim)}
+.rank .pts{font-family:Anton,Impact,sans-serif;font-size:22px;white-space:nowrap}
+.rank .pts small{font:13px Archivo,sans-serif;color:var(--dim);margin-left:4px}
+.rank li.first{background:var(--paper);color:var(--pink)}
+.rank li.first .pos{color:var(--red)}
+.rank li.first .pts small{color:#5b574f}
+.rank li.me .nm::after{content:" · tú";color:var(--red);font-weight:600}
+.rank li.zero{opacity:.55}
+.rank li.none{display:block;color:var(--dim)}
 footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);font-size:14px;padding:0 16px 40px}
 </style>
 <main class="order">
@@ -250,10 +275,13 @@ footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);
     <div class="hud"><div><span>Zombies abatidos</span><b id="sc">0</b></div><div style="text-align:right"><span>Tiempo</span><b id="tm">20</b></div></div>
     <div class="over" id="over">
       <p class="big" id="ot">¿Preparado para el entrenamiento?</p>
-      <p id="om">Tu mejor marca se guarda en este móvil. Compárala con el resto del escuadrón.</p>
+      <p id="om">Tu récord se guarda en el ranking del escuadrón. A ver quién mata más.</p>
       <button type="button" id="go">Empezar</button>
     </div>
   </div>
+  <h3 class="rkh">Ranking del escuadrón</h3>
+  <div class="podium" id="pod"></div>
+  <ol class="rank" id="rk"><li class="none">Cargando récords…</li></ol>
 </section>
 <div class="pick" id="pick" hidden>
   <div class="pbox" role="dialog" aria-modal="true" aria-labelledby="pt">
@@ -300,8 +328,9 @@ footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);
     run=false;clearInterval(tick);clearTimeout(spawn);R.querySelectorAll('.tgt').forEach(t=>t.remove());
     const rec=score>best;if(rec){best=score;try{localStorage.setItem('zbest',best)}catch(e){}}
     ot.textContent=score+' zombies abatidos';
-    om.textContent=(score>=30?'Nivel leyenda. El resto del escuadrón ya puede ir tranquilo.':score>=18?'Nada mal. Los zombies empiezan a preocuparse.':score>=8?'Aprobado justo. Toca seguir entrenando.':'Te han comido. Menos mal que esto era solo el entrenamiento.')+(rec?' ¡Nuevo récord!':' Tu mejor marca: '+best+'.');
+    om.textContent=(score>=30?'Nivel leyenda. El resto del escuadrón ya puede ir tranquilo.':score>=18?'Nada mal. Los zombies empiezan a preocuparse.':score>=8?'Aprobado justo. Toca seguir entrenando.':'Te han comido. Menos mal que esto era solo el entrenamiento.')+(rec?' ¡Tu mejor partida en este móvil!':'');
     go.textContent='Otra vez';ov.style.display='grid';
+    saveRecord(score);
   };
   go.addEventListener('click',()=>{score=0;left=20;sc.textContent=0;tm.textContent=20;ov.style.display='none';run=true;
     tick=setInterval(()=>{left--;tm.textContent=left;if(left<=0)end()},1000);add();});
@@ -352,11 +381,27 @@ footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);
   };
   const accepted=()=>{st.innerHTML='MISIÓN<br>ACEPTADA';btn.textContent='Misión aceptada';document.getElementById('dates').classList.add('open');
     msg.textContent='Ya tienes fechas guardadas. Puedes cambiarlas cuando quieras.';};
+  let ranking=[];
+  const renderRank=()=>{
+    const rk=document.getElementById('rk'),me=yo.value,got={};ranking.forEach(r=>got[r.nombre]=r.record);
+    const pt={};ranking.forEach(r=>pt[r.nombre]=r.partidas||0);
+    const all=Object.values(HN).concat(got['Mirón']!==undefined?['Mirón']:[]).map(n=>({nombre:n,record:got[n]})).sort((a,b)=>(b.record??-1)-(a.record??-1));
+    const slot=(r,i)=>{const has=r&&r.record!==undefined;return `<div class="pd p${i+1}${has?'':' empty'}${has&&r.nombre===me?' me':''}"><span class="nm">${has?esc(r.nombre):'—'}</span><span class="z">${has?r.record+'<small>zombies</small>':'&nbsp;'}</span><span class="pt">${has?pt[r.nombre]+(pt[r.nombre]===1?' partida':' partidas'):'&nbsp;'}</span><div class="step">${i+1}</div></div>`};
+    document.getElementById('pod').innerHTML=[1,0,2].map(i=>slot(all[i],i)).join('');
+    const restR=all.slice(3);
+    rk.innerHTML=restR.map((r,j)=>{const i=j+3;const has=r.record!==undefined;return `<li class="${r.nombre===me?'me ':''}${has?'':'zero'}"><span class="pos">${has?i+1+'.º':'–'}</span><span class="nm">${esc(r.nombre)}</span><span class="pts">${has?r.record+'<small>zombies · '+pt[r.nombre]+(pt[r.nombre]===1?' partida':' partidas')+'</small>':'<small>sin entrenar</small>'}</span></li>`}).join('');
+  };
+  const saveRecord=pts=>{
+    if(!ready)return;
+    fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({tipo:'record',nombre:yo.value||'Mirón',puntos:pts})})
+      .then(r=>r.json()).then(d=>{if(!d.ok)return;ranking=d.ranking||[];renderRank();const who=yo.value||'Mirón',mine=ranking.find(r=>r.nombre===who);
+        if(mine){const pos=ranking.findIndex(r=>r.nombre===who)+1;om.textContent+=yo.value?' Tu récord: '+mine.record+' · '+pos+'.º del escuadrón.':' Guardada a nombre de «Mirón» ('+pos+'.º). Entra con tu QR para que cuente a tu nombre.'}}).catch(()=>{});
+  };
   const mine=()=>{const r=resp.find(x=>x.nombre===yo.value);if(!r)return;accepted();sel.clear();cal.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));
     r.fechas.forEach(k=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return;sel.set(k,fk(k));const c=cal.querySelector(`[data-k="${k}"]`);if(c)c.setAttribute('aria-pressed','true')});upd();};
   const ready=API.startsWith('https://');
-  if(!ready)avn.textContent='La disponibilidad aún no está conectada.';
-  else fetch(API).then(r=>r.json()).then(d=>{resp=d.respuestas||[];render();mine()}).catch(()=>{avn.textContent='No se han podido cargar las respuestas. Prueba a recargar la página.'});
+  if(!ready){avn.textContent='La disponibilidad aún no está conectada.';renderRank();}
+  else fetch(API).then(r=>r.json()).then(d=>{resp=d.respuestas||[];ranking=d.ranking||[];render();renderRank();mine()}).catch(()=>{avn.textContent='No se han podido cargar las respuestas. Prueba a recargar la página.'});
   sv.addEventListener('click',()=>{
     if(!yo.value){pick.hidden=false;return}
     if(!ready){sum.textContent='La disponibilidad aún no está conectada.';return}
