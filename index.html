@@ -328,11 +328,13 @@ footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);
     avn.textContent=names.length?'Han respondido '+names.length+' de 6: '+names.join(', ')+'.':'Todavía nadie ha marcado fechas. Acepta la misión y sé el primero.';
     if(!ks.length){av.innerHTML='';return}
     const max=Math.max(...ks.map(k=>by[k].length));
-    const rank=[...ks].sort((a,b)=>by[b].length-by[a].length||(a<b?-1:1)),top3=rank.slice(0,3),rest=rank.slice(3).sort();
+    const rank=[...ks].sort((a,b)=>by[b].length-by[a].length||(a<b?-1:1)),top3=rank.slice(0,2),rest=rank.slice(2).sort();
     const row=k=>{const n=by[k].length,top=n===max;return `<div class="row${top?' top':''}"><span class="d">${fk(k)}</span><span class="bar"><i style="width:${Math.min(100,n/6*100)}%"></i></span><span class="c">${n}/6</span><span class="who">${esc(by[k].join(', '))}${top?'<span class="fav">'+(n===6?'¡Todos pueden!':'La favorita')+'</span>':''}</span></div>`};
     av.innerHTML=top3.map(row).join('')+(rest.length?`<details class="more"><summary>Ver ${rest.length} fecha${rest.length>1?'s':''} más</summary><div class="rows">${rest.map(row).join('')}</div></details>`:'');
   };
-  const mine=()=>{const r=resp.find(x=>x.nombre===yo.value);if(!r)return;sel.clear();cal.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));
+  const accepted=()=>{st.innerHTML='MISIÓN<br>ACEPTADA';btn.textContent='Misión aceptada';document.getElementById('dates').classList.add('open');
+    msg.textContent='Ya tienes fechas guardadas. Puedes cambiarlas cuando quieras.';};
+  const mine=()=>{const r=resp.find(x=>x.nombre===yo.value);if(!r)return;accepted();sel.clear();cal.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));
     r.fechas.forEach(k=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return;sel.set(k,fk(k));const c=cal.querySelector(`[data-k="${k}"]`);if(c)c.setAttribute('aria-pressed','true')});upd();};
   const ready=API.startsWith('https://');
   if(!ready)avn.textContent='La disponibilidad aún no está conectada.';
@@ -342,7 +344,7 @@ footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);
     if(!ready){sum.textContent='La disponibilidad aún no está conectada.';return}
     sv.disabled=true;sv.textContent='Guardando…';
     fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({nombre:yo.value,fechas:[...sel.keys()]})})
-      .then(r=>r.json()).then(d=>{if(!d.ok)throw 0;resp=d.respuestas||[];render();sv.textContent='¡Guardado!';sum.textContent='Fechas guardadas. Ya salen en la disponibilidad del escuadrón.';
+      .then(r=>r.json()).then(d=>{if(!d.ok)throw 0;resp=d.respuestas||[];render();sv.textContent='¡Guardado!';accepted();sum.textContent='Fechas guardadas. Ya salen en la disponibilidad del escuadrón.';
         document.getElementById('avs').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>{sv.textContent='Guardar mis fechas';upd()},2500)})
       .catch(()=>{sv.textContent='Guardar mis fechas';upd();sum.textContent='No se han podido guardar. Inténtalo otra vez en un momento.'});
   });
