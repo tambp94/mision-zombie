@@ -290,7 +290,7 @@ footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);
     tick=setInterval(()=>{left--;tm.textContent=left;if(left<=0)end()},1000);add();});
   const btn=document.getElementById('ok'),st=document.getElementById('stamp'),msg=document.getElementById('msg');
   const who={emilio:['Emilio','invitado'],maika:['Maika','invitada'],juanka:['Juanka','invitado'],monica:['Mónica','invitada'],miguel:['Miguel','invitado']};
-  const greet=()=>{const w=who[location.hash.slice(1).toLowerCase()];document.getElementById('t').textContent=w?w[0]+', estás '+w[1]+' a sobrevivir':'Estáis invitados a sobrevivir';};
+  const greet=()=>{const w=who[location.hash.slice(1).toLowerCase()];const h=location.hash.slice(1).toLowerCase();document.getElementById('t').textContent=h==='tam'?'Tam, tu escuadrón te espera':w?w[0]+', estás '+w[1]+' a sobrevivir':'Estáis invitados a sobrevivir';};
   greet();window.addEventListener('hashchange',greet);
   const lines=['Misión aceptada. Empieza a calentar el dedo del gatillo.','Apuntado. Los zombies ya están nerviosos.','Hecho. Ahora toca escoger fecha en el grupo.'];
 
