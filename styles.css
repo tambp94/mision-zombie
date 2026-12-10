@@ -173,7 +173,7 @@ footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);
 .plus{position:absolute;z-index:4;pointer-events:none;font-family:Anton,Impact,sans-serif;font-size:22px;color:#fff;text-shadow:0 2px 0 #000;transform:translate(-50%,-50%);animation:plus .8s ease-out forwards}
 @keyframes plus{to{transform:translate(-50%,-160%);opacity:0}}
 .range.kick{animation:kick .12s}
-@keyframes kick{50%{transform:translate(2px,-2px)}}
+@keyframes kick{50%{translate:2px -2px}} /* usa translate (no transform) para no anular el zoom de pantalla completa */
 .hud{position:absolute;left:14px;right:14px;top:12px;display:flex;justify-content:space-between;font-family:Anton,Impact,sans-serif;font-size:22px;pointer-events:none}
 .hud span{color:var(--dim);font-family:"Special Elite",monospace;font-size:13px;display:block}
 .over{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:12px;padding:20px;background:#0d0f0ecc}
@@ -246,3 +246,18 @@ footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);
 .range.dark .lamp .pole,.range.dark .lamp .head{filter:brightness(.15)}
 .range.dark .lamp .cone,.range.dark .lamp .pool,.range.dark .lamp .head::after{animation:lampoff .7s forwards}
 @keyframes lampoff{0%{opacity:1}15%{opacity:.1}30%{opacity:.9}45%{opacity:0}60%{opacity:.6}100%{opacity:0}}
+
+/* Pantalla completa: el juego se amplía entero, centrado sobre negro */
+.arena.fs{position:fixed;inset:0;z-index:60;background:#000;display:grid;place-items:center;overflow:hidden}
+.arena.fs .range{flex:none;transform-origin:center;border-radius:0;border:0}
+.fsb{position:absolute;right:10px;bottom:10px;z-index:6;width:44px;min-height:44px;height:44px;padding:0;display:grid;place-items:center;background:#000a;color:var(--ink);border:1px solid #fff3;border-radius:6px;box-shadow:none}
+.fsb:hover{background:#000d}
+.fsb:active{transform:none;box-shadow:none}
+
+/* Luna: anclada arriba del cielo para que quede siempre por encima de las farolas */
+.moon{position:absolute;top:22px;right:20%;width:clamp(44px,9vw,66px);aspect-ratio:1;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 64% 38%,#a92e1a 0 11%,transparent 12%),#c3361f;box-shadow:0 0 30px 14px #d23a2466,0 0 70px 30px #8a1a1233;transition:filter .35s}
+.range.dark .moon{filter:brightness(.35)}
+
+/* El botón de pantalla completa solo se ve en las pantallas de inicio y final, no mientras se juega */
+.range.playing .fsb{display:none}

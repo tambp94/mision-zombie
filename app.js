@@ -67,7 +67,7 @@
   const isMob=()=>matchMedia('(pointer:coarse)').matches;
   let zs=[],raf=0,last=0,nextSpawn=0;
   const fx=(cls,x,y,html,ms)=>{const d=document.createElement('div');d.className=cls;d.style.left=x+'px';d.style.top=y+'px';if(html)d.innerHTML=html;R.appendChild(d);setTimeout(()=>d.remove(),ms)};
-  const covers=()=>{const rr=R.getBoundingClientRect();return [...R.querySelectorAll('.cover.hidespot')].map(c=>{const r=c.getBoundingClientRect();return {x:r.left-rr.left,w:r.width,base:r.bottom-rr.top}})};
+  const covers=()=>{const rr=R.getBoundingClientRect(),k=rr.width/R.offsetWidth||1;return [...R.querySelectorAll('.cover.hidespot')].map(c=>{const r=c.getBoundingClientRect();return {x:(r.left-rr.left)/k,w:r.width/k,base:(r.bottom-rr.top)/k}})};
   const flip=z=>{const m=z.dir<0?'scaleX(-1)':'';z.b.querySelector('svg').style.transform=m;const e=z.b.querySelector('.eyes');if(e)e.style.transform=m};
   const goCover=(z,c)=>{z.cover=c;z.tx=c.x+(c.w-z.bw)/2;z.dir=z.tx>z.x?1:-1;z.y=c.base-z.bh-7;/* pies un poco por encima del borde inferior de la cobertura */z.state='walk';z.peeks=0;z.maxPeeks=2+Math.floor(Math.random()*2);flip(z)};
   // Qué puede salir según los segundos que llevas: al principio solo normales.
@@ -97,7 +97,7 @@
   const boss=z=>z.t===TYPES.jefe||z.t===TYPES.superjefe;
   const hitZ=(z,e)=>{
     if(z.dead||!run)return;
-    const rr=R.getBoundingClientRect(),x=e.clientX-rr.left,y=e.clientY-rr.top;
+    const rr=R.getBoundingClientRect(),k=rr.width/R.offsetWidth||1,x=(e.clientX-rr.left)/k,y=(e.clientY-rr.top)/k;
     fx('splat',x,y,SPLAT,600);
     if(z.t===TYPES.civil){ // ¡era un civil!: resta y corta la racha
       streak=0;z.dead=true;kt.civiles++;addPts(PTS.civil,x,y-24);fx('plus minus',x,y-50,'¡Civil!',900);
@@ -160,14 +160,14 @@
   };
   // Efecto de disparo en cada toque: fogonazo, sacudida y polvo si fallas.
   R.addEventListener('pointerdown',e=>{
-    if(!run||e.target.closest('.over'))return;
-    const rr=R.getBoundingClientRect(),x=e.clientX-rr.left,y=e.clientY-rr.top;
+    if(!run||e.target.closest('.over,.fsb'))return; // tocar el botón de pantalla completa no cuenta como disparo
+    const rr=R.getBoundingClientRect(),k=rr.width/R.offsetWidth||1,x=(e.clientX-rr.left)/k,y=(e.clientY-rr.top)/k;
     fx('shot',x,y,'',320);shots++;
     if(!e.target.closest('.tgt')){fx('dust',x,y,'',450);streak=0;addPts(PTS.fallo,x,y-20)} // fallo: resta y corta la racha
     R.classList.remove('kick');void R.offsetWidth;R.classList.add('kick');
   });
   const end=()=>{
-    run=false;clearInterval(tick);cancelAnimationFrame(raf);R.querySelectorAll('.tgt').forEach(t=>t.remove());zs=[];
+    run=false;R.classList.remove('playing');clearInterval(tick);cancelAnimationFrame(raf);R.querySelectorAll('.tgt').forEach(t=>t.remove());zs=[];
     const prevBest=myBest(),rec=score>prevBest&&score>0;
     if(score>best){best=score;try{localStorage.setItem('zbestpts',best)}catch(e){}}
     ot.textContent=score+' puntos';
@@ -181,12 +181,36 @@
     R.classList.remove('dark');if(level>=2){try{localStorage.setItem('zvet','1')}catch(e){}}
     saveRecord(score,kills,shots,hits,kt);vetInfo();
   };
+  // Pantalla completa: amplía el juego entero de forma proporcional (como un zoom), centrado sobre fondo negro.
+  const arena=document.getElementById('arena'),fsb=document.getElementById('fsb'),fsi=document.getElementById('fsi');let realFs=false;
+  const fit=()=>{
+    if(!arena.classList.contains('fs'))return;
+    const H=340;let k=Math.min(2.2,Math.max(1,innerHeight/H));
+    const bw=Math.min(1240,Math.max(360,innerWidth/k));k=Math.min(k,innerWidth/bw,innerHeight/H);
+    R.style.width=bw+'px';R.style.height=H+'px';R.style.transform='scale('+k+')';
+  };
+  const setFs=on=>{
+    arena.classList.toggle('fs',on);document.body.style.overflow=on?'hidden':'';
+    if(on)fit();else{R.style.width='';R.style.height='';R.style.transform=''}
+    fsi.setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');
+    fsb.setAttribute('aria-label',on?'Salir de pantalla completa':'Pantalla completa');
+  };
+  fsb.addEventListener('click',()=>{
+    const on=!arena.classList.contains('fs');setFs(on);
+    try{
+      if(on&&arena.requestFullscreen)arena.requestFullscreen().then(()=>{realFs=true;fit();try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{});
+      else if(!on&&document.fullscreenElement){realFs=false;document.exitFullscreen().catch(()=>{})}
+    }catch(e){}
+  });
+  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&realFs){realFs=false;setFs(false)}else fit()});
+  addEventListener('resize',fit);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&arena.classList.contains('fs')&&!document.fullscreenElement)setFs(false)});
   go.addEventListener('click',()=>{score=0;kills=hits=shots=streak=bestStreak=escaped=0;resetKt();
     level=myLevel();veteran=level>=2;dur=[DUR,DUR_VET,DUR_APO][level-1];superOut=false;R.classList.remove('dark');
     civAt=level===3?[rnd(5,12),rnd(14,22),rnd(24,32),rnd(34,42),rnd(44,52)]:level===2?[rnd(6,20),rnd(22,34)]:[];
     bossAt=level===3?[18,34]:level===2?[dur-10]:[];
     darkAt=level===3?[rnd(9,12),rnd(24,28),rnd(40,44)]:[];
-    hordeAt=level===3?[rnd(14,17),rnd(30,33),rnd(44,47)]:[];showScore();document.getElementById('res').innerHTML='';document.getElementById('sub2').textContent='';left=dur;tm.textContent=dur;ov.style.display='none';run=true;
+    hordeAt=level===3?[rnd(14,17),rnd(30,33),rnd(44,47)]:[];showScore();document.getElementById('res').innerHTML='';document.getElementById('sub2').textContent='';left=dur;tm.textContent=dur;ov.style.display='none';run=true;R.classList.add('playing');
     zs=[];last=0;nextSpawn=0;raf=requestAnimationFrame(loop);
     tick=setInterval(()=>{left--;tm.textContent=left;if(left<=0)end()},1000);});
   const btn=document.getElementById('ok'),st=document.getElementById('stamp'),msg=document.getElementById('msg');
