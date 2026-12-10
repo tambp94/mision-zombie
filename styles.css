@@ -135,6 +135,9 @@ footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);
 .bgs{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .cover{position:absolute;z-index:2;bottom:42px}
 .cover svg{display:block;width:100%;height:auto}
+/* Solo bloquea los disparos la parte dibujada de la cobertura, no su rectángulo transparente */
+.cover{pointer-events:none}
+.cover svg *{pointer-events:visiblePainted}
 .cv1{left:4%;width:clamp(120px,24%,200px)}
 .cv2{left:44%;width:clamp(70px,13%,110px)}
 .cv3{right:4%;width:clamp(110px,22%,180px)}
@@ -148,7 +151,9 @@ footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);
 @keyframes sw{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
 .tgt.down{pointer-events:none}
 .tgt.down .zb{transform:translateY(64%)}
-.tgt.up .zb{transform:translateY(-10%)}
+/* Los que se esconden se recortan a la altura de sus pies: al agacharse desaparecen por el suelo, sin asomar las piernas */
+.tgt.hider{overflow:hidden}
+.tgt.up .zb{transform:none}
 .tgt.hurt .zb{animation:hurt .25s}
 @keyframes hurt{0%{filter:brightness(2.4) saturate(0)}100%{filter:none}}
 .tgt .hp{position:absolute;left:50%;top:-10px;transform:translateX(-50%);display:flex;gap:3px}

@@ -13,7 +13,8 @@
   document.getElementById('squad').innerHTML=squad.map(p=>`<article class="card${p.k&&p.k===me?' me':''}">${p.k&&p.k===me?'<span class="tag">Eres tú</span>':''}<svg viewBox="0 0 54 54" fill="#d7261e">${ico[p.i]}</svg><h3>${p.n}</h3><p class="role">${p.r}</p><dl><dt>Arma favorita</dt><dd>${p.a}</dd><dt>Habilidad especial</dt><dd>${p.h}</dd><dt>Punto débil</dt><dd>${p.d}</dd></dl></article>`).join('');
 
   const R=document.getElementById('range'),sc=document.getElementById('sc'),tm=document.getElementById('tm'),ov=document.getElementById('over'),ot=document.getElementById('ot'),om=document.getElementById('om'),go=document.getElementById('go');
-  let score=0,left=20,run=false,tick=null;
+  const DUR=30; // duración de la partida en segundos
+  let score=0,left=DUR,run=false,tick=null;
   let best=0;try{best=+localStorage.getItem('zbest')||0}catch(e){}
   if(best)om.textContent='Tu mejor marca: '+best+' zombies. ¿La superas?';
   // Tres tipos, cada uno con su aspecto y su comportamiento: tamaño, velocidad (px/s) y disparos que aguanta.
@@ -29,15 +30,15 @@
   const isMob=()=>matchMedia('(pointer:coarse)').matches;
   let zs=[],raf=0,last=0,nextSpawn=0;
   const fx=(cls,x,y,html,ms)=>{const d=document.createElement('div');d.className=cls;d.style.left=x+'px';d.style.top=y+'px';if(html)d.innerHTML=html;R.appendChild(d);setTimeout(()=>d.remove(),ms)};
-  const covers=()=>{const rr=R.getBoundingClientRect();return [...R.querySelectorAll('.cover')].map(c=>{const r=c.getBoundingClientRect();return {x:r.left-rr.left,w:r.width,base:r.bottom-rr.top}})};
+  const covers=()=>{const rr=R.getBoundingClientRect();return [...R.querySelectorAll('.cover.hidespot')].map(c=>{const r=c.getBoundingClientRect();return {x:r.left-rr.left,w:r.width,base:r.bottom-rr.top}})};
   const flip=z=>{z.b.querySelector('svg').style.transform=z.dir<0?'scaleX(-1)':''};
-  const goCover=(z,c)=>{z.cover=c;z.tx=c.x+(c.w-z.bw)/2;z.dir=z.tx>z.x?1:-1;z.y=c.base-z.bh-2;z.state='walk';z.peeks=0;flip(z)};
+  const goCover=(z,c)=>{z.cover=c;z.tx=c.x+(c.w-z.bw)/2;z.dir=z.tx>z.x?1:-1;z.y=c.base-z.bh-7;/* pies un poco por encima del borde inferior de la cobertura */z.state='walk';z.peeks=0;z.maxPeeks=2+Math.floor(Math.random()*2);flip(z)};
   // Qué puede salir según los segundos que llevas: al principio solo normales.
   const pickType=el=>{const p=['normal','normal','normal'];if(el>=3)p.push('rapido','rapido');if(el>=6)p.push('tanque');if(el>=12)p.push('rapido','tanque');return p[Math.floor(Math.random()*p.length)]};
   const spawnZ=()=>{
-    const el=20-left,mob=isMob(),t=TYPES[pickType(el)],w=R.clientWidth,h=R.clientHeight;
-    // Algunos normales se esconden tras las coberturas y asoman (a partir de los 4 s).
-    const hide=t===TYPES.normal&&el>=4&&Math.random()<.4;
+    const el=DUR-left,mob=isMob(),t=TYPES[pickType(el)],w=R.clientWidth,h=R.clientHeight;
+    // Algunos normales se esconden tras la valla o los bidones y asoman (a partir de los 3 s).
+    const hide=t===TYPES.normal&&el>=3&&Math.random()<.5;
     // Todos pisan el suelo: carril delantero (por delante de las coberturas) o de fondo (por detrás).
     let k,base,zi;
     if(hide){k=.9;zi=1}
@@ -50,7 +51,7 @@
     b.style.width=bw+'px';b.style.height=bh+'px';b.style.zIndex=zi;b.style.setProperty('--sw',t.sw+'s');
     const z={b,t,hide,hp:t.hp,bw,bh,dir,x:dir>0?-bw:w,y:base-bh,v:rnd(...t.v)*(mob?1.15:1)*Math.max(1,w/520), // en pantallas anchas cruzan más rápido
       state:'walk',stun:0,timer:0,peeks:0,dead:false,gone:false};
-    if(hide){const cs=covers();goCover(z,cs[Math.floor(Math.random()*cs.length)])}else flip(z);
+    if(hide){b.classList.add('hider');const cs=covers();goCover(z,cs[Math.floor(Math.random()*cs.length)])}else flip(z);
     b.style.left=z.x+'px';b.style.top=z.y+'px';
     b.addEventListener('pointerdown',e=>{e.preventDefault();hitZ(z,e)});
     R.appendChild(b);zs.push(z);
@@ -71,10 +72,10 @@
   const loop=ts=>{
     if(!run)return;
     const dt=Math.min(.05,last?(ts-last)/1000:0);last=ts;
-    const w=R.clientWidth,el=20-left,mob=isMob();
+    const w=R.clientWidth,el=DUR-left,mob=isMob();
     // Siempre hay unos cuantos zombies en la calle, y cada vez más.
     nextSpawn-=dt;
-    const alive=zs.filter(z=>!z.dead).length,cap=2+Math.floor(el/4)+(mob?1:0);
+    const alive=zs.filter(z=>!z.dead).length,cap=2+Math.floor(el/6)+(mob?1:0);
     if(nextSpawn<=0&&alive<cap){spawnZ();nextSpawn=Math.max(.3,rnd(.5,1.1)-el*.02)}
     for(const z of zs){
       if(z.dead)continue;
@@ -83,7 +84,7 @@
         z.timer-=dt;
         if(z.timer<=0){
           if(z.state==='hide'){z.state='peek';z.timer=rnd(.7,1.1)*(mob?.85:1)}
-          else if(++z.peeks>=3){ // tras asomar 3 veces, cambia de escondite o huye
+          else if(++z.peeks>=z.maxPeeks){ // tras asomar 2 o 3 veces, cambia de escondite o huye
             const cs=covers().filter(c=>Math.abs(c.x-z.cover.x)>5);
             if(Math.random()<.55&&cs.length)goCover(z,cs[Math.floor(Math.random()*cs.length)]);
             else{z.state='leave';z.dir=z.x+z.bw/2<w/2?-1:1;flip(z)}
@@ -113,11 +114,11 @@
     run=false;clearInterval(tick);cancelAnimationFrame(raf);R.querySelectorAll('.tgt').forEach(t=>t.remove());zs=[];
     const rec=score>best;if(rec){best=score;try{localStorage.setItem('zbest',best)}catch(e){}}
     ot.textContent=score+' zombies abatidos';
-    om.textContent=(score>=30?'Nivel leyenda. El resto del escuadrón ya puede ir tranquilo.':score>=18?'Nada mal. Los zombies empiezan a preocuparse.':score>=8?'Aprobado justo. Toca seguir entrenando.':'Te han comido. Menos mal que esto era solo el entrenamiento.')+(rec?' ¡Tu mejor partida en este móvil!':'');
+    om.textContent=(score>=45?'Nivel leyenda. El resto del escuadrón ya puede ir tranquilo.':score>=27?'Nada mal. Los zombies empiezan a preocuparse.':score>=12?'Aprobado justo. Toca seguir entrenando.':'Te han comido. Menos mal que esto era solo el entrenamiento.')+(rec?' ¡Tu mejor partida en este móvil!':'');
     go.textContent='Otra vez';ov.style.display='grid';
     saveRecord(score);
   };
-  go.addEventListener('click',()=>{score=0;left=20;sc.textContent=0;tm.textContent=20;ov.style.display='none';run=true;
+  go.addEventListener('click',()=>{score=0;left=DUR;sc.textContent=0;tm.textContent=DUR;ov.style.display='none';run=true;
     zs=[];last=0;nextSpawn=0;raf=requestAnimationFrame(loop);
     tick=setInterval(()=>{left--;tm.textContent=left;if(left<=0)end()},1000);});
   const btn=document.getElementById('ok'),st=document.getElementById('stamp'),msg=document.getElementById('msg');
