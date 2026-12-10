@@ -198,3 +198,12 @@ footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);
 .ov2:empty{display:none}
 .banner{position:absolute;left:50%;top:38%;z-index:4;transform:translate(-50%,-50%);font-family:Anton,Impact,sans-serif;font-size:clamp(30px,7vw,46px);color:#ff3b2e;text-shadow:0 3px 0 #000;pointer-events:none;white-space:nowrap;animation:banner 1.6s ease-out forwards}
 @keyframes banner{0%{transform:translate(-50%,-50%) scale(1.6);opacity:0}15%{transform:translate(-50%,-50%) scale(1);opacity:1}80%{opacity:1}100%{opacity:0}}
+
+/* Apocalipsis: apagones (todo se oscurece y solo brillan los ojos de los zombies) */
+.tgt .eyes{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s}
+.tgt .eyes i{position:absolute;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#ff3b2e;box-shadow:0 0 6px 2px #ff3b2ecc}
+.tgt.down .eyes{opacity:0!important}
+.range .bgs,.range .floor,.range .cover,.tgt .zb{transition:filter .35s}
+.range.dark .bgs,.range.dark .floor,.range.dark .cover,.range.dark .tgt .zb{filter:brightness(.07)}
+.range.dark .tgt .eyes{opacity:1}
+.tgt .hp{flex-wrap:nowrap}
