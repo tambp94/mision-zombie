@@ -253,23 +253,36 @@ footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);
 .cv2{left:44%;width:clamp(70px,13%,110px)}
 .cv3{right:4%;width:clamp(110px,22%,180px)}
 .over{z-index:5}
-.tgt.peek{animation:peek var(--pk,1.3s) ease-in-out infinite alternate}
-@keyframes peek{0%,30%{transform:translateY(78%)}70%,100%{transform:translateY(0)}}
 .range .floor{position:absolute;left:0;right:0;bottom:0;height:70px;background:#0f1110}
-.tgt{position:absolute;width:64px;height:96px;border:0;padding:0;background:none;box-shadow:none;min-height:0;cursor:crosshair;animation:rise .25s ease-out}
-.tgt svg{width:100%;height:100%}
+.tgt{position:absolute;border:0;padding:0;background:none;box-shadow:none;min-height:0;cursor:crosshair}
 .tgt:hover,.tgt:active{background:none;box-shadow:none;transform:none}
-.range.fs{position:fixed;inset:0;height:auto;z-index:40;border-radius:0;border:0}
-.fsb{position:absolute;left:50%;top:10px;margin-left:-22px;z-index:6;width:44px;min-height:44px;height:44px;padding:0;display:grid;place-items:center;background:#000a;color:var(--ink);border:1px solid #fff3;border-radius:6px;box-shadow:none}
-.fsb:hover{background:#000d}
-.fsb:active{transform:none;box-shadow:none}
-.tgt.hurt{animation:hurt .2s}
-@keyframes hurt{50%{transform:translateX(6px);filter:brightness(1.8)}}
-.tgt.hit{animation:die .3s forwards;pointer-events:none}
-@keyframes rise{from{transform:translateY(40px);opacity:0}}
-@keyframes die{to{transform:scale(1.4) rotate(20deg);opacity:0}}
-.splat{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;pointer-events:none;animation:sp .6s forwards}
+.tgt svg{width:100%;height:100%;display:block}
+.zb{width:100%;height:100%;transform-origin:50% 100%;transition:transform .18s ease-out}
+.tgt.walking .zb{animation:sw var(--sw,.5s) ease-in-out infinite alternate}
+@keyframes sw{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.tgt.down{pointer-events:none}
+.tgt.down .zb{transform:translateY(64%)}
+.tgt.up .zb{transform:translateY(-10%)}
+.tgt.hurt .zb{animation:hurt .25s}
+@keyframes hurt{0%{filter:brightness(2.4) saturate(0)}100%{filter:none}}
+.tgt .hp{position:absolute;left:50%;top:-10px;transform:translateX(-50%);display:flex;gap:3px}
+.tgt .hp i{width:9px;height:5px;border-radius:2px;background:var(--red)}
+.tgt .hp i.off{background:#ffffff30}
+.tgt.dead{pointer-events:none;transform-origin:50% 100%;animation:fall .7s ease-in forwards}
+.tgt.dead .zb{animation:none}
+.tgt.dead .hp{display:none}
+@keyframes fall{30%{transform:rotate(calc(var(--fall) * .3)) translateY(-4px)}100%{transform:rotate(var(--fall)) translateY(8%);opacity:0}}
+.splat{position:absolute;z-index:4;width:70px;height:70px;margin:-35px 0 0 -35px;pointer-events:none;animation:sp .6s forwards}
 @keyframes sp{from{transform:scale(.3)}60%{opacity:1}to{transform:scale(1.2);opacity:0}}
+.shot{position:absolute;z-index:4;width:44px;height:44px;margin:-22px 0 0 -22px;border:2px solid #ffe9a8;border-radius:50%;box-shadow:0 0 12px #ffd76a;pointer-events:none;animation:shot .3s ease-out forwards}
+.shot::after{content:"";position:absolute;inset:15px;border-radius:50%;background:#fff6d0}
+@keyframes shot{from{transform:scale(.2);opacity:1}to{transform:scale(1.3);opacity:0}}
+.dust{position:absolute;z-index:4;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:radial-gradient(#b9b2a3aa,transparent 70%);pointer-events:none;animation:dust .45s ease-out forwards}
+@keyframes dust{to{transform:scale(2) translateY(-10px);opacity:0}}
+.plus{position:absolute;z-index:4;pointer-events:none;font-family:Anton,Impact,sans-serif;font-size:22px;color:#fff;text-shadow:0 2px 0 #000;transform:translate(-50%,-50%);animation:plus .8s ease-out forwards}
+@keyframes plus{to{transform:translate(-50%,-160%);opacity:0}}
+.range.kick{animation:kick .12s}
+@keyframes kick{50%{transform:translate(2px,-2px)}}
 .hud{position:absolute;left:14px;right:14px;top:12px;display:flex;justify-content:space-between;font-family:Anton,Impact,sans-serif;font-size:22px;pointer-events:none}
 .hud span{color:var(--dim);font-family:"Special Elite",monospace;font-size:13px;display:block}
 .over{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:12px;padding:20px;background:#0d0f0ecc}
@@ -284,7 +297,7 @@ footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);
 
 <section class="band">
   <h2>Entrenamiento previo</h2>
-  <p class="sub">Para ir calentando: elimina todos los zombies que puedas en 20 segundos. Ojo con los corredores, que son rápidos, con los tanques, que necesitan tres disparos, y con los acechadores, que se esconden detrás del coche, los bidones y la barricada.</p>
+  <p class="sub">Para ir calentando: tienes 20 segundos para abatir a todos los que puedas antes de que crucen la calle. Los normales van despacio y algunos se esconden tras el coche, los bidones y la barricada para asomarse cuando menos lo esperas; los rápidos pasan volando, y los tanques aguantan tres disparos.</p>
   <div class="range" id="range">
     <svg class="bgs" viewBox="0 0 800 400" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
       <defs><radialGradient id="mg"><stop offset="0" stop-color="#d23a24"/><stop offset=".6" stop-color="#8a1a12" stop-opacity=".5"/><stop offset="1" stop-color="#8a1a12" stop-opacity="0"/></radialGradient></defs>
@@ -299,7 +312,6 @@ footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);
     <div class="cover cv2" aria-hidden="true"><svg viewBox="0 0 100 80"><rect x="6" y="18" width="40" height="60" rx="4" fill="#5a1f17"/><rect x="50" y="26" width="40" height="52" rx="4" fill="#4a3a1a"/><path d="M6 34h40M6 58h40M50 42h40M50 62h40" stroke="#00000055" stroke-width="4"/><path d="M14 18v60M58 26v52" stroke="#ffffff14" stroke-width="5"/></svg></div>
     <div class="cover cv3" aria-hidden="true"><svg viewBox="0 0 150 80"><path d="M4 78L12 30h126l8 48z" fill="#2b2117"/><rect x="0" y="34" width="150" height="14" rx="2" fill="#5b4430" transform="rotate(-4 75 40)"/><rect x="0" y="52" width="150" height="13" rx="2" fill="#4c3827" transform="rotate(3 75 58)"/><path d="M22 30v48M128 30v48" stroke="#1b140e" stroke-width="7"/></svg></div>
     <div class="hud"><div><span>Zombies abatidos</span><b id="sc">0</b></div><div style="text-align:right"><span>Tiempo</span><b id="tm">20</b></div></div>
-    <button type="button" class="fsb" id="fsb" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path id="fsi" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <div class="over" id="over">
       <p class="big" id="ot">¿Preparado para el entrenamiento?</p>
       <p id="om">Tu récord se guarda en el ranking del escuadrón. A ver quién mata más.</p>
@@ -323,7 +335,6 @@ footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);
 <script>
 {
 
-  const Z='<svg viewBox="-40 -95 80 100"><ellipse cx="0" cy="0" rx="16" ry="4" fill="#000" opacity=".5"/><path d="M-8 0 L-5 -38 L-1 -38 L-2 0 Z M3 0 L2 -38 L7 -38 L9 0 Z M-9 -36 Q-11 -62 -4 -70 L8 -70 Q12 -60 10 -36 Z M6 -64 L34 -60 L34 -55 L6 -57 Z M2 -58 L30 -50 L29 -45 L1 -51 Z" fill="#4d5a48"/><circle cx="3" cy="-80" r="10" fill="#5f6e58"/><circle cx="8" cy="-82" r="2" fill="#d7261e"/><path d="M-2 -60 l6 8 M4 -48 l-5 6" stroke="#8a1a14" stroke-width="2"/></svg>';
   const ico={star:'<path d="M27 6l6 14 15 1-11 10 4 15-14-8-14 8 4-15L6 21l15-1z"/>',cross:'<path d="M21 8h12v13h13v12H33v13H21V33H8V21h13z"/>',bolt:'<path d="M30 4L10 31h14l-4 19 22-29H28z"/>',eye:'<path d="M4 27q23-24 46 0-23 24-46 0z"/><circle cx="27" cy="27" r="7" fill="#141615"/>',boom:'<circle cx="25" cy="31" r="16"/><path d="M34 16l8-10 3 3-8 9z"/>',map:'<path d="M6 12l14-5 14 5 14-5v35l-14 5-14-5-14 5z"/>'};
   const squad=[
     {k:'emilio',n:'Emilio',r:'Comandante veterano',i:'star',a:'Escopeta de doble cañón',h:'Mantener la calma cuando todo el mundo grita',d:'Pararse a dar consejos en mitad del ataque'},
@@ -336,73 +347,113 @@ footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);
   document.getElementById('squad').innerHTML=squad.map(p=>`<article class="card${p.k&&p.k===me?' me':''}">${p.k&&p.k===me?'<span class="tag">Eres tú</span>':''}<svg viewBox="0 0 54 54" fill="#d7261e">${ico[p.i]}</svg><h3>${p.n}</h3><p class="role">${p.r}</p><dl><dt>Arma favorita</dt><dd>${p.a}</dd><dt>Habilidad especial</dt><dd>${p.h}</dd><dt>Punto débil</dt><dd>${p.d}</dd></dl></article>`).join('');
 
   const R=document.getElementById('range'),sc=document.getElementById('sc'),tm=document.getElementById('tm'),ov=document.getElementById('over'),ot=document.getElementById('ot'),om=document.getElementById('om'),go=document.getElementById('go');
-  let score=0,left=20,run=false,tick=null,spawn=null;
+  let score=0,left=20,run=false,tick=null;
   let best=0;try{best=+localStorage.getItem('zbest')||0}catch(e){}
   if(best)om.textContent='Tu mejor marca: '+best+' zombies. ¿La superas?';
-  // Tipos de zombie: tamaño, tiempo en pantalla, distancia que caminan, golpes para abatirlo y color.
-  const TYPES=[
-    {n:'Caminante',p:40,sz:[.75,1.05],life:1,dx:[40,90],hp:1,c:['#4d5a48','#5f6e58']},
-    {n:'Corredor',p:20,sz:[.55,.7],life:.7,dx:[160,260],hp:1,c:['#6b7a45','#7f8f55']},
-    {n:'Rastrero',p:12,sz:[.4,.5],life:.6,dx:[60,120],hp:1,c:['#5a4a3a','#6e5b48']},
-    {n:'Tanque',p:13,sz:[1.35,1.6],life:1.5,dx:[15,40],hp:3,c:['#3a3f45','#4a5058']},
-    {n:'Acechador',p:15,sz:[.8,.95],life:2.2,dx:[0,0],hp:1,c:['#45524a','#56655b'],hide:1}];
-  const pickT=()=>{let r=Math.random()*100;for(const t of TYPES){if((r-=t.p)<0)return t}return TYPES[0]};
+  // Tres tipos, cada uno con su aspecto y su comportamiento: tamaño, velocidad (px/s) y disparos que aguanta.
+  const SVG_NORMAL='<svg viewBox="-40 -95 80 100"><ellipse cx="0" cy="0" rx="16" ry="4" fill="#000" opacity=".45"/><path d="M-8 0L-6-36h5L-2 0zM3 0l-1-36h5l3 36z" fill="#4a3b2c"/><path d="M-10-34q-2-26 5-34h14q4 10 2 34l-5 4-4-5-5 4z" fill="#4f5d6b"/><path d="M-4-60l5 9M4-46l-5 6" stroke="#8a1a14" stroke-width="2.5"/><path d="M6-62l26 4v5l-26-2zM3-56l26 8-1 5-26-6z" fill="#7d9a6a"/><circle cx="3" cy="-78" r="10" fill="#8aa877"/><path d="M-6-84q4-8 14-4l-3 2 3 3-7-1-2 3z" fill="#2b2b22"/><circle cx="8" cy="-80" r="1.8" fill="#d7261e"/><path d="M6-73h6" stroke="#3a1a14" stroke-width="1.6"/></svg>';
+  const SVG_RAPIDO='<svg viewBox="-40 -95 80 100"><ellipse cx="0" cy="0" rx="18" ry="3.5" fill="#000" opacity=".45"/><path d="M-4-34l-14 20-4 14h5l4-14L0-32zM2-34l12 16-4 18h5l5-18-12-18z" fill="#2e2e2e"/><path d="M-6-34L4-62h10L8-32z" fill="#7a2620"/><path d="M10-58l20-8 1 4-20 9zM4-56l-18 10 2 4 17-9z" fill="#b8b48a"/><circle cx="18" cy="-70" r="8" fill="#b8b48a"/><path d="M11-76q6-6 14-2l-4 1z" fill="#3a3626"/><circle cx="22" cy="-72" r="2.2" fill="#ff3b2e"/><path d="M19-65h6" stroke="#3a1a14" stroke-width="1.6"/></svg>';
+  const SVG_TANQUE='<svg viewBox="-40 -95 80 100"><ellipse cx="0" cy="0" rx="24" ry="5" fill="#000" opacity=".5"/><path d="M-16 0l2-34h11l-1 34zM4 0l-1-34h11l3 34z" fill="#2b2f33"/><path d="M-22-30q-6-32 6-44h34q12 12 6 44z" fill="#9a5222"/><path d="M-20-44h42v5h-42zM-14-74l26 30" stroke="#3a3a3a" stroke-width="4"/><path d="M14-68l20 14-2 8-20-12z M-18-66l-8 26 8 2 6-22z" fill="#6d7a63"/><circle cx="35" cy="-49" r="6.5" fill="#5e6a55"/><circle cx="-22" cy="-36" r="6.5" fill="#5e6a55"/><circle cx="2" cy="-80" r="8" fill="#6d7a63"/><circle cx="6" cy="-81" r="2" fill="#d7261e"/><path d="M-3-86l4 6" stroke="#3a1a14" stroke-width="1.5"/></svg>';
+  const TYPES={
+    normal:{n:'Normal',svg:SVG_NORMAL,sz:1,v:[40,60],hp:1,sw:.55},
+    rapido:{n:'Rápido',svg:SVG_RAPIDO,sz:.8,v:[150,200],hp:1,sw:.16},
+    tanque:{n:'Tanque',svg:SVG_TANQUE,sz:1.3,v:[20,28],hp:3,sw:.8}};
   const rnd=(a,b)=>a+Math.random()*(b-a);
-  const one=()=>{
-    const M=matchMedia('(pointer:coarse)').matches; // móvil/tablet: más difícil
-    const t=pickT(),b=document.createElement('button');b.type='button';b.className='tgt';b.setAttribute('aria-label','Zombie '+t.n);
-    b.innerHTML=Z.replace('#4d5a48',t.c[0]).replace('#5f6e58',t.c[1]);
-    let hp=t.hp;
-    const w=R.clientWidth,h=R.clientHeight,sz=rnd(...t.sz)*(M?.8:1),bw=64*sz,bh=96*sz;
-    b.style.left=rnd(0,w-bw)+'px';b.style.top=rnd(50,h-bh-20)+'px';b.style.width=bw+'px';b.style.height=bh+'px';
-    if(t.hide){const cs=[...R.querySelectorAll('.cover')],cv=cs[Math.floor(Math.random()*cs.length)],rr=R.getBoundingClientRect(),cr=cv.getBoundingClientRect();
-      b.style.left=(cr.left-rr.left+rnd(0,Math.max(0,cr.width-bw)))+'px';b.style.top=(cr.top-rr.top-bh*.45)+'px';
-      b.classList.add('peek');b.style.setProperty('--pk',rnd(.7,1.2)+'s');b.style.animationDelay=-rnd(0,1)+'s';}
-    b.addEventListener('pointerdown',e=>{e.preventDefault();if(b.classList.contains('hit'))return;
-      const r=R.getBoundingClientRect(),sp=document.createElement('div');sp.className='splat';sp.style.left=(e.clientX-r.left)+'px';sp.style.top=(e.clientY-r.top)+'px';
-      sp.innerHTML='<svg viewBox="0 0 70 70"><g fill="#b3150f"><circle cx="35" cy="35" r="16"/><circle cx="14" cy="22" r="6"/><circle cx="56" cy="18" r="5"/><circle cx="58" cy="50" r="7"/><circle cx="18" cy="54" r="4"/></g></svg>';
-      R.appendChild(sp);setTimeout(()=>sp.remove(),600);
-      if(--hp>0){b.classList.remove('hurt');void b.offsetWidth;b.classList.add('hurt');return}
-      b.classList.add('hit');score++;sc.textContent=score;setTimeout(()=>b.remove(),300);});
-    const life=Math.max(600,1300-(20-left)*30)*t.life*(M?.75:1);
-    R.appendChild(b);setTimeout(()=>{if(!b.classList.contains('hit'))b.remove()},life);
-    if(t.hide)return;
-    const x0=parseFloat(b.style.left),dx=(Math.random()<.5?-1:1)*rnd(...t.dx)*(M?1.2:1),x1=Math.min(w-bw,Math.max(0,x0+dx));
-    b.style.transition='left '+life+'ms linear';requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.left=x1+'px'}));
+  const SPLAT='<svg viewBox="0 0 70 70"><g fill="#b3150f"><circle cx="35" cy="35" r="16"/><circle cx="14" cy="22" r="6"/><circle cx="56" cy="18" r="5"/><circle cx="58" cy="50" r="7"/><circle cx="18" cy="54" r="4"/></g></svg>';
+  const isMob=()=>matchMedia('(pointer:coarse)').matches;
+  let zs=[],raf=0,last=0,nextSpawn=0;
+  const fx=(cls,x,y,html,ms)=>{const d=document.createElement('div');d.className=cls;d.style.left=x+'px';d.style.top=y+'px';if(html)d.innerHTML=html;R.appendChild(d);setTimeout(()=>d.remove(),ms)};
+  const covers=()=>{const rr=R.getBoundingClientRect();return [...R.querySelectorAll('.cover')].map(c=>{const r=c.getBoundingClientRect();return {x:r.left-rr.left,w:r.width,base:r.bottom-rr.top}})};
+  const flip=z=>{z.b.querySelector('svg').style.transform=z.dir<0?'scaleX(-1)':''};
+  const goCover=(z,c)=>{z.cover=c;z.tx=c.x+(c.w-z.bw)/2;z.dir=z.tx>z.x?1:-1;z.y=c.base-z.bh-2;z.state='walk';z.peeks=0;flip(z)};
+  // Qué puede salir según los segundos que llevas: al principio solo normales.
+  const pickType=el=>{const p=['normal','normal','normal'];if(el>=3)p.push('rapido','rapido');if(el>=6)p.push('tanque');if(el>=12)p.push('rapido','tanque');return p[Math.floor(Math.random()*p.length)]};
+  const spawnZ=()=>{
+    const el=20-left,mob=isMob(),t=TYPES[pickType(el)],w=R.clientWidth,h=R.clientHeight;
+    // Algunos normales se esconden tras las coberturas y asoman (a partir de los 4 s).
+    const hide=t===TYPES.normal&&el>=4&&Math.random()<.4;
+    // Todos pisan el suelo: carril delantero (por delante de las coberturas) o de fondo (por detrás).
+    let k,base,zi;
+    if(hide){k=.9;zi=1}
+    else if(Math.random()<.35){k=1;base=h-10;zi=3}
+    else{const d=Math.random();k=.72+.13*(1-d);base=h-48-d*18;zi=1}
+    k*=t.sz*(mob?.85:1);
+    const bw=64*k,bh=96*k,dir=Math.random()<.5?1:-1;
+    const b=document.createElement('button');b.type='button';b.className='tgt walking';b.setAttribute('aria-label','Zombie '+t.n);
+    b.innerHTML='<div class="zb">'+t.svg+'</div>'+(t.hp>1?'<div class="hp">'+'<i></i>'.repeat(t.hp)+'</div>':'');
+    b.style.width=bw+'px';b.style.height=bh+'px';b.style.zIndex=zi;b.style.setProperty('--sw',t.sw+'s');
+    const z={b,t,hide,hp:t.hp,bw,bh,dir,x:dir>0?-bw:w,y:base-bh,v:rnd(...t.v)*(mob?1.15:1)*Math.max(1,w/520), // en pantallas anchas cruzan más rápido
+      state:'walk',stun:0,timer:0,peeks:0,dead:false,gone:false};
+    if(hide){const cs=covers();goCover(z,cs[Math.floor(Math.random()*cs.length)])}else flip(z);
+    b.style.left=z.x+'px';b.style.top=z.y+'px';
+    b.addEventListener('pointerdown',e=>{e.preventDefault();hitZ(z,e)});
+    R.appendChild(b);zs.push(z);
   };
-  const add=()=>{
+  const hitZ=(z,e)=>{
+    if(z.dead||!run)return;
+    const rr=R.getBoundingClientRect(),x=e.clientX-rr.left,y=e.clientY-rr.top;
+    fx('splat',x,y,SPLAT,600);
+    z.hp--;
+    if(z.hp>0){ // aguanta: retrocede un poco y pierde una marca de vida
+      z.stun=.35;z.x-=z.dir*12;const pips=z.b.querySelectorAll('.hp i');if(pips[z.hp])pips[z.hp].classList.add('off');
+      z.b.classList.add('hurt');setTimeout(()=>z.b.classList.remove('hurt'),260);return;
+    }
+    z.dead=true;score++;sc.textContent=score;fx('plus',x,y-24,'+1',800);
+    z.b.classList.remove('walking','up','down');z.b.style.setProperty('--fall',(z.dir>0?-1:1)*85+'deg');z.b.classList.add('dead');
+    setTimeout(()=>{z.b.remove();z.gone=true},800);
+  };
+  const loop=ts=>{
     if(!run)return;
-    const M=matchMedia('(pointer:coarse)').matches,el=20-left;
-    // Hordas: a partir de los 6 s pueden salir 2 a la vez, y desde los 12 s hasta 3.
-    const n=1+(el>=6&&Math.random()<.35?1:0)+(el>=12&&Math.random()<.3?1:0);
-    for(let k=0;k<n;k++)one();
-    spawn=setTimeout(add,Math.max(260,650-el*18)*(M?.85:1));
+    const dt=Math.min(.05,last?(ts-last)/1000:0);last=ts;
+    const w=R.clientWidth,el=20-left,mob=isMob();
+    // Siempre hay unos cuantos zombies en la calle, y cada vez más.
+    nextSpawn-=dt;
+    const alive=zs.filter(z=>!z.dead).length,cap=2+Math.floor(el/4)+(mob?1:0);
+    if(nextSpawn<=0&&alive<cap){spawnZ();nextSpawn=Math.max(.3,rnd(.5,1.1)-el*.02)}
+    for(const z of zs){
+      if(z.dead)continue;
+      if(z.stun>0)z.stun-=dt;
+      else if(z.hide&&(z.state==='hide'||z.state==='peek')){
+        z.timer-=dt;
+        if(z.timer<=0){
+          if(z.state==='hide'){z.state='peek';z.timer=rnd(.7,1.1)*(mob?.85:1)}
+          else if(++z.peeks>=3){ // tras asomar 3 veces, cambia de escondite o huye
+            const cs=covers().filter(c=>Math.abs(c.x-z.cover.x)>5);
+            if(Math.random()<.55&&cs.length)goCover(z,cs[Math.floor(Math.random()*cs.length)]);
+            else{z.state='leave';z.dir=z.x+z.bw/2<w/2?-1:1;flip(z)}
+          }else{z.state='hide';z.timer=rnd(.8,1.5)}
+        }
+      }else{
+        z.x+=z.dir*z.v*dt;
+        if(z.hide&&z.state==='walk'&&(z.dir>0?z.x>=z.tx:z.x<=z.tx)){z.x=z.tx;z.state='hide';z.timer=rnd(.5,1)}
+      }
+      const moving=z.stun<=0&&(z.state==='walk'||z.state==='leave');
+      z.b.classList.toggle('walking',moving);z.b.classList.toggle('down',z.state==='hide');z.b.classList.toggle('up',z.state==='peek');
+      z.b.style.left=z.x+'px';z.b.style.top=z.y+'px';
+      if(z.x<-z.bw-20||z.x>w+20){z.dead=true;z.gone=true;z.b.remove()} // se ha escapado
+    }
+    zs=zs.filter(z=>!z.gone);
+    raf=requestAnimationFrame(loop);
   };
+  // Efecto de disparo en cada toque: fogonazo, sacudida y polvo si fallas.
+  R.addEventListener('pointerdown',e=>{
+    if(!run||e.target.closest('.over'))return;
+    const rr=R.getBoundingClientRect(),x=e.clientX-rr.left,y=e.clientY-rr.top;
+    fx('shot',x,y,'',320);
+    if(!e.target.closest('.tgt'))fx('dust',x,y,'',450);
+    R.classList.remove('kick');void R.offsetWidth;R.classList.add('kick');
+  });
   const end=()=>{
-    run=false;clearInterval(tick);clearTimeout(spawn);R.querySelectorAll('.tgt').forEach(t=>t.remove());
+    run=false;clearInterval(tick);cancelAnimationFrame(raf);R.querySelectorAll('.tgt').forEach(t=>t.remove());zs=[];
     const rec=score>best;if(rec){best=score;try{localStorage.setItem('zbest',best)}catch(e){}}
     ot.textContent=score+' zombies abatidos';
     om.textContent=(score>=30?'Nivel leyenda. El resto del escuadrón ya puede ir tranquilo.':score>=18?'Nada mal. Los zombies empiezan a preocuparse.':score>=8?'Aprobado justo. Toca seguir entrenando.':'Te han comido. Menos mal que esto era solo el entrenamiento.')+(rec?' ¡Tu mejor partida en este móvil!':'');
     go.textContent='Otra vez';ov.style.display='grid';
     saveRecord(score);
   };
-  const fsb=document.getElementById('fsb'),fsi=document.getElementById('fsi');let realFs=false;
-  const setFs=on=>{
-    R.classList.toggle('fs',on);document.body.style.overflow=on?'hidden':'';
-    fsi.setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');
-    fsb.setAttribute('aria-label',on?'Salir de pantalla completa':'Pantalla completa');
-  };
-  fsb.addEventListener('click',()=>{
-    const on=!R.classList.contains('fs');setFs(on);
-    try{
-      if(on&&document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().then(()=>{realFs=true}).catch(()=>{})}
-      else if(!on&&document.fullscreenElement){realFs=false;document.exitFullscreen().catch(()=>{})}
-    }catch(e){}
-  });
-  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&realFs){realFs=false;setFs(false)}});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&R.classList.contains('fs')&&!document.fullscreenElement)setFs(false)});
   go.addEventListener('click',()=>{score=0;left=20;sc.textContent=0;tm.textContent=20;ov.style.display='none';run=true;
-    tick=setInterval(()=>{left--;tm.textContent=left;if(left<=0)end()},1000);add();});
+    zs=[];last=0;nextSpawn=0;raf=requestAnimationFrame(loop);
+    tick=setInterval(()=>{left--;tm.textContent=left;if(left<=0)end()},1000);});
   const btn=document.getElementById('ok'),st=document.getElementById('stamp'),msg=document.getElementById('msg');
   const who={emilio:['Emilio','invitado'],maika:['Maika','invitada'],juanka:['Juanka','invitado'],monica:['Mónica','invitada'],miguel:['Miguel','invitado']};
   const greet=()=>{const w=who[location.hash.slice(1).toLowerCase()];const h=location.hash.slice(1).toLowerCase();document.getElementById('t').textContent=h==='tam'?'Tam, tu escuadrón te espera':w?w[0]+', estás '+w[1]+' a sobrevivir':'Estáis invitados a sobrevivir';};
