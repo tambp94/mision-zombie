@@ -132,7 +132,7 @@
     <div class="hud"><div><span>Puntos</span><b id="sc">0</b><em class="racha" id="rc"></em></div><div class="hud-r"><span>Tiempo</span><b id="tm">30</b></div></div>
     <div class="over" id="over">
       <p class="big" id="ot">¿Preparado para el entrenamiento?</p>
-      <p id="od" class="od"></p>
+      <div id="res" class="res"></div>
       <p id="ov2" class="ov2"></p>
       <p id="om">Tu récord se guarda en el ranking del escuadrón. A ver quién mata más.</p>
       <button type="button" id="go">Empezar</button>
@@ -141,7 +141,17 @@
   <h3 class="rkh">Ranking del escuadrón</h3>
   <div class="podium" id="pod"></div>
   <ol class="rank" id="rk"><li class="none">Cargando récords…</li></ol>
+  <p class="rkhint">Toca a cualquier superviviente para ver su historial de partidas.</p>
 </section>
+<div class="pick" id="hist" hidden>
+  <div class="pbox hbox" role="dialog" aria-modal="true" aria-labelledby="ht">
+    <button type="button" class="hclose" id="hclose" aria-label="Cerrar">×</button>
+    <p class="kicker pick-k">Historial de entrenamiento</p>
+    <h2 id="ht">—</h2>
+    <div id="hsum" class="hsum"></div>
+    <div id="hlist" class="hlist"></div>
+  </div>
+</div>
 <div class="pick" id="pick" hidden>
   <div class="pbox" role="dialog" aria-modal="true" aria-labelledby="pt">
     <p class="kicker pick-k">Control de acceso</p>
