@@ -13,7 +13,7 @@
   document.getElementById('squad').innerHTML=squad.map(p=>`<article class="card${p.k&&p.k===me?' me':''}">${p.k&&p.k===me?'<span class="tag">Eres tú</span>':''}<svg viewBox="0 0 54 54" fill="#d7261e">${ico[p.i]}</svg><h3>${p.n}</h3><p class="role">${p.r}</p><dl><dt>Arma favorita</dt><dd>${p.a}</dd><dt>Habilidad especial</dt><dd>${p.h}</dd><dt>Punto débil</dt><dd>${p.d}</dd></dl></article>`).join('');
 
   const R=document.getElementById('range'),sc=document.getElementById('sc'),tm=document.getElementById('tm'),ov=document.getElementById('over'),ot=document.getElementById('ot'),om=document.getElementById('om'),go=document.getElementById('go');
-  const DUR=30,DUR_VET=40; // duración de la partida en segundos (el modo veterano dura 10 s más)
+  const DUR=30,DUR_VET=45; // duración de la partida en segundos (el modo veterano dura 10 s más)
   let dur=DUR,score=0,left=DUR,run=false,tick=null;
   // Sistema de puntos: valor por tipo, racha (×2 a los 5 aciertos seguidos, ×3 a los 10) y penalizaciones.
   const PTS={normal:10,bonoEscondido:5,rapido:25,tanqueImpacto:5,tanqueAbatido:15,fallo:-2,escapado:-5,civil:-25,jefe:100};
@@ -23,14 +23,15 @@
   let veteran=false,civAt=[],bossOut=false;
   const myBest=()=>{const me=yo.value;if(!me)return best;const r=ranking.find(x=>x.nombre===me);return r?r.record:0};
   const vetInfo=()=>{const n=myBest(),el=document.getElementById('ov2');if(!el)return;
-    el.textContent=n>=VET_PTS?'Modo veterano activo: 40 segundos, cuidado con los civiles y con el jefe final.':'Modo veterano: se desbloquea al llegar a '+VET_PTS+' puntos. '+(n?'Tu récord: '+n+'.':'Aún no tienes récord.')};
+    if(!run&&go.textContent!=='Otra vez'&&n)om.textContent=(yo.value?'Tu récord: '+n+' puntos. ¿Lo superas?':'Tu mejor marca en este dispositivo: '+n+' puntos. ¿La superas?');
+    el.textContent=n>=VET_PTS?'Modo veterano activo, cuidado con los civiles y con el jefe final.':'Modo veterano: se desbloquea al llegar a '+VET_PTS+' puntos. '+(n?'Tu récord: '+n+'.':'Aún no tienes récord.')};
   const banner=t=>{const d=document.createElement('div');d.className='banner';d.textContent=t;R.appendChild(d);setTimeout(()=>d.remove(),1600)};
   const mult=()=>streak>=10?3:streak>=5?2:1;
   const rc=document.getElementById('rc');
   const showScore=()=>{sc.textContent=score;const m=mult();rc.textContent=m>1?'Racha ×'+m:'';rc.className='racha'+(m>2?' x3':'')};
   const addPts=(n,x,y)=>{score=Math.max(0,score+n);showScore();fx(n<0?'plus minus':'plus',x,y,(n>0?'+':'')+n,800)};
   let best=0;try{best=+localStorage.getItem('zbestpts')||0}catch(e){}
-  if(best)om.textContent='Tu mejor marca en este móvil: '+best+' puntos. ¿La superas?';
+
   // Tres tipos, cada uno con su aspecto y su comportamiento: tamaño, velocidad (px/s) y disparos que aguanta.
   const SVG_NORMAL='<svg viewBox="-40 -95 80 100"><ellipse cx="0" cy="0" rx="16" ry="4" fill="#000" opacity=".45"/><path d="M-8 0L-6-36h5L-2 0zM3 0l-1-36h5l3 36z" fill="#4a3b2c"/><path d="M-10-34q-2-26 5-34h14q4 10 2 34l-5 4-4-5-5 4z" fill="#4f5d6b"/><path d="M-4-60l5 9M4-46l-5 6" stroke="#8a1a14" stroke-width="2.5"/><path d="M6-62l26 4v5l-26-2zM3-56l26 8-1 5-26-6z" fill="#7d9a6a"/><circle cx="3" cy="-78" r="10" fill="#8aa877"/><path d="M-6-84q4-8 14-4l-3 2 3 3-7-1-2 3z" fill="#2b2b22"/><circle cx="8" cy="-80" r="1.8" fill="#d7261e"/><path d="M6-73h6" stroke="#3a1a14" stroke-width="1.6"/></svg>';
   const SVG_RAPIDO='<svg viewBox="-40 -95 80 100"><ellipse cx="0" cy="0" rx="18" ry="3.5" fill="#000" opacity=".45"/><path d="M-4-34l-14 20-4 14h5l4-14L0-32zM2-34l12 16-4 18h5l5-18-12-18z" fill="#2e2e2e"/><path d="M-6-34L4-62h10L8-32z" fill="#7a2620"/><path d="M10-58l20-8 1 4-20 9zM4-56l-18 10 2 4 17-9z" fill="#b8b48a"/><circle cx="18" cy="-70" r="8" fill="#b8b48a"/><path d="M11-76q6-6 14-2l-4 1z" fill="#3a3626"/><circle cx="22" cy="-72" r="2.2" fill="#ff3b2e"/><path d="M19-65h6" stroke="#3a1a14" stroke-width="1.6"/></svg>';
@@ -148,12 +149,12 @@
     ot.textContent=score+' puntos';
     const prec=shots?Math.round(hits/shots*100):0;
     document.getElementById('od').textContent='Zombies abatidos: '+kills+' · Precisión: '+prec+' % · Mejor racha: '+bestStreak;
-    om.textContent=(score>=600?'Nivel leyenda. El resto del escuadrón ya puede ir tranquilo.':score>=350?'Nada mal. Los zombies empiezan a preocuparse.':score>=150?'Aprobado justo. Toca seguir entrenando.':'Te han comido. Menos mal que esto era solo el entrenamiento.')+(rec?' ¡Tu mejor partida en este móvil!':'');
+    om.textContent=(score>=600?'Nivel leyenda. El resto del escuadrón ya puede ir tranquilo.':score>=350?'Nada mal. Los zombies empiezan a preocuparse.':score>=150?'Aprobado justo. Toca seguir entrenando.':'Te han comido. Menos mal que esto era solo el entrenamiento.')+(rec?' ¡Tu mejor partida en este dispositivo!':'');
     go.textContent='Otra vez';ov.style.display='grid';
     saveRecord(score,kills);vetInfo();
   };
   go.addEventListener('click',()=>{score=0;kills=hits=shots=streak=bestStreak=0;
-    veteran=myBest()>=VET_PTS;dur=veteran?DUR_VET:DUR;bossOut=false;civAt=veteran?[rnd(6,18),rnd(20,32)]:[];showScore();document.getElementById('od').textContent='';left=dur;tm.textContent=dur;ov.style.display='none';run=true;
+    veteran=myBest()>=VET_PTS;dur=veteran?DUR_VET:DUR;bossOut=false;civAt=veteran?[rnd(6,20),rnd(22,34)]:[];showScore();document.getElementById('od').textContent='';left=dur;tm.textContent=dur;ov.style.display='none';run=true;
     zs=[];last=0;nextSpawn=0;raf=requestAnimationFrame(loop);
     tick=setInterval(()=>{left--;tm.textContent=left;if(left<=0)end()},1000);});
   const btn=document.getElementById('ok'),st=document.getElementById('stamp'),msg=document.getElementById('msg');
