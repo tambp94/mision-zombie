@@ -206,13 +206,15 @@ footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);
 .range.dark .tgt .eyes{opacity:1}
 .tgt .hp{flex-wrap:nowrap}
 
-/* Resumen al final de la partida: si no cabe, empieza arriba y se desplaza */
+/* Resumen al final de la partida: valoración, tres cifras y puesto */
 .over{overflow-y:auto;place-content:safe center;gap:8px}
-.res:empty{display:none}
-.res dl{display:grid;grid-template-columns:auto auto;gap:2px 14px;margin:0;font:14px Archivo,sans-serif;text-align:left}
-.res dt{color:var(--dim)}
-.res dd{margin:0;font-weight:600}
-.res small{font-weight:400;color:var(--dim)}
+.sub2{font:600 16px Archivo,sans-serif;color:#ffd76a}
+.sub2:empty,.res:empty{display:none}
+.res{display:flex;justify-content:center;gap:clamp(18px,6vw,36px)}
+.res .st{display:grid;justify-items:center}
+.res b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:28px;line-height:1.1}
+.res span{font-size:13px;color:var(--dim)}
+.res .bad b{color:#ff5a4a}
 /* Historial de partidas de cada superviviente */
 .pd[data-n],.rank li[data-n]{cursor:pointer}
 .pd[data-n]:hover .nm,.rank li[data-n]:hover .nm{text-decoration:underline}
@@ -229,3 +231,18 @@ footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);
 .htop b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:18px;white-space:nowrap}
 .hstats,.htipos{color:#5b574f}
 .hnone{color:#5b574f}
+
+/* Farolas: iluminan la calle y se apagan (parpadeando) durante los apagones */
+.lamp{position:absolute;bottom:62px;width:40px;height:58%;margin-left:-20px;pointer-events:none}
+.l1{left:35%}
+.l2{left:67%}
+.lamp .pole{position:absolute;left:50%;bottom:0;width:4px;height:100%;margin-left:-2px;background:#2a302d}
+.lamp .pole::after{content:"";position:absolute;left:-4px;bottom:0;width:12px;height:8px;border-radius:2px 2px 0 0;background:#2a302d}
+.lamp .head{position:absolute;left:50%;top:-4px;width:30px;height:9px;margin-left:-15px;border-radius:9px 9px 2px 2px;background:#3a403d}
+.lamp .head::after{content:"";position:absolute;left:6px;right:6px;bottom:-3px;height:4px;border-radius:0 0 4px 4px;background:#ffe9a8;box-shadow:0 0 16px 7px #ffd76a77}
+.lamp .cone{position:absolute;left:50%;top:4px;width:180px;height:calc(100% + 50px);margin-left:-90px;clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);background:linear-gradient(#ffd76a3a,#ffd76a10 75%,transparent)}
+.lamp .pool{position:absolute;left:50%;bottom:-44px;width:200px;height:44px;margin-left:-100px;border-radius:50%;background:radial-gradient(#ffd76a30,transparent 70%)}
+.lamp .pole,.lamp .head{transition:filter .35s}
+.range.dark .lamp .pole,.range.dark .lamp .head{filter:brightness(.15)}
+.range.dark .lamp .cone,.range.dark .lamp .pool,.range.dark .lamp .head::after{animation:lampoff .7s forwards}
+@keyframes lampoff{0%{opacity:1}15%{opacity:.1}30%{opacity:.9}45%{opacity:0}60%{opacity:.6}100%{opacity:0}}

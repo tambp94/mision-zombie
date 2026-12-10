@@ -27,10 +27,15 @@
   const myBest=()=>{const me=yo.value;if(!me)return best;const r=ranking.find(x=>x.nombre===me);return r?r.record:0};
   const playedVet=()=>{const me=yo.value;if(!me){try{return localStorage.getItem('zvet')==='1'}catch(e){return false}}const r=ranking.find(x=>x.nombre===me);return !!(r&&r.veterano)};
   const myLevel=()=>{const n=myBest();return n>=APO_PTS&&playedVet()?3:n>=VET_PTS?2:1};
+  let shownLevel=null;
   const vetInfo=()=>{const n=myBest(),el=document.getElementById('ov2');if(!el)return;
     if(!run&&go.textContent!=='Otra vez'&&n)om.textContent=(yo.value?'Tu récord: '+n+' puntos. ¿Lo superas?':'Tu mejor marca en este dispositivo: '+n+' puntos. ¿La superas?');
+    // Solo se avisa justo cuando se desbloquea un modo nuevo, no en cada partida.
     const lv=myLevel();
-    el.textContent=lv===3?'Modo Apocalipsis activo, que la suerte te acompañe.':lv===2?'Modo veterano activo, cuidado con los civiles y con el jefe final.':'Modo veterano: se desbloquea al llegar a '+VET_PTS+' puntos. '+(n?'Tu récord: '+n+'.':'Aún no tienes récord.')};
+    const up=shownLevel!==null&&lv>shownLevel;
+    el.textContent=up?(lv===3?'Modo Apocalipsis desbloqueado':'Modo veterano desbloqueado'):'';
+    if(up)om.textContent='';
+    shownLevel=lv;return up};
   const banner=t=>{const d=document.createElement('div');d.className='banner';d.textContent=t;R.appendChild(d);setTimeout(()=>d.remove(),1600)};
   const mult=()=>streak>=10?3:streak>=5?2:1;
   const rc=document.getElementById('rc');
@@ -163,14 +168,15 @@
   });
   const end=()=>{
     run=false;clearInterval(tick);cancelAnimationFrame(raf);R.querySelectorAll('.tgt').forEach(t=>t.remove());zs=[];
-    const rec=score>best;if(rec){best=score;try{localStorage.setItem('zbestpts',best)}catch(e){}}
+    const prevBest=myBest(),rec=score>prevBest&&score>0;
+    if(score>best){best=score;try{localStorage.setItem('zbestpts',best)}catch(e){}}
     ot.textContent=score+' puntos';
     const prec=shots?Math.round(hits/shots*100):0;
-    // Resumen de la partida
-    const tipos=[['Normales',kt.normales],['Rápidos',kt.rapidos],['Tanques',kt.tanques]].concat(level>=2?[['Jefes',kt.jefes]]:[]).map(([n,v])=>n+' '+v).join(' · ');
-    const rows=[['Zombies abatidos',kills+' <small>('+tipos+')</small>'],['Disparos',shots],['Aciertos',hits+' <small>('+prec+' %)</small>'],['Mejor racha',bestStreak],['Escapados',escaped]].concat(level>=2?[['Civiles alcanzados',kt.civiles]]:[]);
-    document.getElementById('res').innerHTML='<dl>'+rows.map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl>';
-    om.textContent=(score>=600?'Nivel leyenda. El resto del escuadrón ya puede ir tranquilo.':score>=350?'Nada mal. Los zombies empiezan a preocuparse.':score>=150?'Aprobado justo. Toca seguir entrenando.':'Te han comido. Menos mal que esto era solo el entrenamiento.')+(rec?' ¡Tu mejor partida en este dispositivo!':'');
+    // Resumen breve: valoración, tres cifras y el puesto (el detalle está en el historial)
+    document.getElementById('sub2').textContent=(score>=600?'¡Nivel leyenda!':score>=350?'Nada mal':score>=150?'Aprobado justo':'Te han comido')+(rec?' · Nuevo récord':'');
+    const third=kt.civiles?[kt.civiles,kt.civiles===1?'civil':'civiles',' bad']:[escaped,'escapados',''];
+    document.getElementById('res').innerHTML=[[kills,'zombies',''],[prec+' %','precisión',''],third].map(([v,l,c])=>'<div class="st'+c+'"><b>'+v+'</b><span>'+l+'</span></div>').join('');
+    om.textContent='';
     go.textContent='Otra vez';ov.style.display='grid';
     R.classList.remove('dark');if(level>=2){try{localStorage.setItem('zvet','1')}catch(e){}}
     saveRecord(score,kills,shots,hits,kt);vetInfo();
@@ -180,7 +186,7 @@
     civAt=level===3?[rnd(5,12),rnd(14,22),rnd(24,32),rnd(34,42),rnd(44,52)]:level===2?[rnd(6,20),rnd(22,34)]:[];
     bossAt=level===3?[18,34]:level===2?[dur-10]:[];
     darkAt=level===3?[rnd(9,12),rnd(24,28),rnd(40,44)]:[];
-    hordeAt=level===3?[rnd(14,17),rnd(30,33),rnd(44,47)]:[];showScore();document.getElementById('res').innerHTML='';left=dur;tm.textContent=dur;ov.style.display='none';run=true;
+    hordeAt=level===3?[rnd(14,17),rnd(30,33),rnd(44,47)]:[];showScore();document.getElementById('res').innerHTML='';document.getElementById('sub2').textContent='';left=dur;tm.textContent=dur;ov.style.display='none';run=true;
     zs=[];last=0;nextSpawn=0;raf=requestAnimationFrame(loop);
     tick=setInterval(()=>{left--;tm.textContent=left;if(left<=0)end()},1000);});
   const btn=document.getElementById('ok'),st=document.getElementById('stamp'),msg=document.getElementById('msg');
@@ -265,8 +271,8 @@
   const saveRecord=(pts,zombies,disparos,aciertos,tipos)=>{
     if(!ready)return;
     fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({tipo:'record',nombre:yo.value||'Mirón',puntos:pts,zombies:zombies,disparos:disparos,aciertos:aciertos,tipos:tipos,modo:['Normal','Veterano','Apocalipsis'][level-1],dispositivo:matchMedia('(pointer:coarse)').matches?'Móvil':'PC'})})
-      .then(r=>r.json()).then(d=>{if(!d.ok)return;ranking=d.ranking||[];renderRank();vetInfo();const who=yo.value||'Mirón',mine=ranking.find(r=>r.nombre===who);
-        if(mine){const pos=ranking.findIndex(r=>r.nombre===who)+1;om.textContent+=yo.value?' Tu récord: '+mine.record+' puntos · '+pos+'.º del escuadrón.':' Guardada a nombre de «Mirón» ('+pos+'.º). Entra con tu QR para que cuente a tu nombre.'}}).catch(()=>{});
+      .then(r=>r.json()).then(d=>{if(!d.ok)return;ranking=d.ranking||[];renderRank();const unlocked=vetInfo();const who=yo.value||'Mirón',pos=ranking.findIndex(r=>r.nombre===who)+1;
+        if(pos&&!unlocked)om.textContent=yo.value?pos+'.º del escuadrón':'Mirón: '+pos+'.º del ranking'}).catch(()=>{});
   };
   const mine=()=>{const r=resp.find(x=>x.nombre===yo.value);if(!r)return;accepted();sel.clear();cal.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));
     r.fechas.forEach(k=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return;sel.set(k,fk(k));const c=cal.querySelector(`[data-k="${k}"]`);if(c)c.setAttribute('aria-pressed','true')});upd();};
