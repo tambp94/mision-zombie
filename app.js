@@ -13,18 +13,37 @@
   document.getElementById('squad').innerHTML=squad.map(p=>`<article class="card${p.k&&p.k===me?' me':''}">${p.k&&p.k===me?'<span class="tag">Eres tú</span>':''}<svg viewBox="0 0 54 54" fill="#d7261e">${ico[p.i]}</svg><h3>${p.n}</h3><p class="role">${p.r}</p><dl><dt>Arma favorita</dt><dd>${p.a}</dd><dt>Habilidad especial</dt><dd>${p.h}</dd><dt>Punto débil</dt><dd>${p.d}</dd></dl></article>`).join('');
 
   const R=document.getElementById('range'),sc=document.getElementById('sc'),tm=document.getElementById('tm'),ov=document.getElementById('over'),ot=document.getElementById('ot'),om=document.getElementById('om'),go=document.getElementById('go');
-  const DUR=30; // duración de la partida en segundos
-  let score=0,left=DUR,run=false,tick=null;
-  let best=0;try{best=+localStorage.getItem('zbest')||0}catch(e){}
-  if(best)om.textContent='Tu mejor marca: '+best+' zombies. ¿La superas?';
+  const DUR=30,DUR_VET=40; // duración de la partida en segundos (el modo veterano dura 10 s más)
+  let dur=DUR,score=0,left=DUR,run=false,tick=null;
+  // Sistema de puntos: valor por tipo, racha (×2 a los 5 aciertos seguidos, ×3 a los 10) y penalizaciones.
+  const PTS={normal:10,bonoEscondido:5,rapido:25,tanqueImpacto:5,tanqueAbatido:15,fallo:-2,escapado:-5,civil:-25,jefe:100};
+  let kills=0,hits=0,shots=0,streak=0,bestStreak=0;
+  // Modo veterano: se desbloquea al llegar a 550 puntos (tu récord del ranking si juegas con tu nombre; si eres Mirón, el de este dispositivo).
+  const VET_PTS=550;
+  let veteran=false,civAt=[],bossOut=false;
+  const myBest=()=>{const me=yo.value;if(!me)return best;const r=ranking.find(x=>x.nombre===me);return r?r.record:0};
+  const vetInfo=()=>{const n=myBest(),el=document.getElementById('ov2');if(!el)return;
+    el.textContent=n>=VET_PTS?'Modo veterano activo: 40 segundos, cuidado con los civiles y con el jefe final.':'Modo veterano: se desbloquea al llegar a '+VET_PTS+' puntos. '+(n?'Tu récord: '+n+'.':'Aún no tienes récord.')};
+  const banner=t=>{const d=document.createElement('div');d.className='banner';d.textContent=t;R.appendChild(d);setTimeout(()=>d.remove(),1600)};
+  const mult=()=>streak>=10?3:streak>=5?2:1;
+  const rc=document.getElementById('rc');
+  const showScore=()=>{sc.textContent=score;const m=mult();rc.textContent=m>1?'Racha ×'+m:'';rc.className='racha'+(m>2?' x3':'')};
+  const addPts=(n,x,y)=>{score=Math.max(0,score+n);showScore();fx(n<0?'plus minus':'plus',x,y,(n>0?'+':'')+n,800)};
+  let best=0;try{best=+localStorage.getItem('zbestpts')||0}catch(e){}
+  if(best)om.textContent='Tu mejor marca en este móvil: '+best+' puntos. ¿La superas?';
   // Tres tipos, cada uno con su aspecto y su comportamiento: tamaño, velocidad (px/s) y disparos que aguanta.
   const SVG_NORMAL='<svg viewBox="-40 -95 80 100"><ellipse cx="0" cy="0" rx="16" ry="4" fill="#000" opacity=".45"/><path d="M-8 0L-6-36h5L-2 0zM3 0l-1-36h5l3 36z" fill="#4a3b2c"/><path d="M-10-34q-2-26 5-34h14q4 10 2 34l-5 4-4-5-5 4z" fill="#4f5d6b"/><path d="M-4-60l5 9M4-46l-5 6" stroke="#8a1a14" stroke-width="2.5"/><path d="M6-62l26 4v5l-26-2zM3-56l26 8-1 5-26-6z" fill="#7d9a6a"/><circle cx="3" cy="-78" r="10" fill="#8aa877"/><path d="M-6-84q4-8 14-4l-3 2 3 3-7-1-2 3z" fill="#2b2b22"/><circle cx="8" cy="-80" r="1.8" fill="#d7261e"/><path d="M6-73h6" stroke="#3a1a14" stroke-width="1.6"/></svg>';
   const SVG_RAPIDO='<svg viewBox="-40 -95 80 100"><ellipse cx="0" cy="0" rx="18" ry="3.5" fill="#000" opacity=".45"/><path d="M-4-34l-14 20-4 14h5l4-14L0-32zM2-34l12 16-4 18h5l5-18-12-18z" fill="#2e2e2e"/><path d="M-6-34L4-62h10L8-32z" fill="#7a2620"/><path d="M10-58l20-8 1 4-20 9zM4-56l-18 10 2 4 17-9z" fill="#b8b48a"/><circle cx="18" cy="-70" r="8" fill="#b8b48a"/><path d="M11-76q6-6 14-2l-4 1z" fill="#3a3626"/><circle cx="22" cy="-72" r="2.2" fill="#ff3b2e"/><path d="M19-65h6" stroke="#3a1a14" stroke-width="1.6"/></svg>';
   const SVG_TANQUE='<svg viewBox="-40 -95 80 100"><ellipse cx="0" cy="0" rx="24" ry="5" fill="#000" opacity=".5"/><path d="M-16 0l2-34h11l-1 34zM4 0l-1-34h11l3 34z" fill="#2b2f33"/><path d="M-22-30q-6-32 6-44h34q12 12 6 44z" fill="#9a5222"/><path d="M-20-44h42v5h-42zM-14-74l26 30" stroke="#3a3a3a" stroke-width="4"/><path d="M14-68l20 14-2 8-20-12z M-18-66l-8 26 8 2 6-22z" fill="#6d7a63"/><circle cx="35" cy="-49" r="6.5" fill="#5e6a55"/><circle cx="-22" cy="-36" r="6.5" fill="#5e6a55"/><circle cx="2" cy="-80" r="8" fill="#6d7a63"/><circle cx="6" cy="-81" r="2" fill="#d7261e"/><path d="M-3-86l4 6" stroke="#3a1a14" stroke-width="1.5"/></svg>';
+  const SVG_CIVIL='<svg viewBox="-40 -95 80 100"><ellipse cx="0" cy="0" rx="16" ry="3.5" fill="#000" opacity=".4"/><path d="M-4-34l-12 18-3 16h5l3-14 10-18zM2-34l10 14-2 20h5l3-20-10-16z" fill="#2f4a7a"/><path d="M-19-1h7v2h-7zM8-1h7v2H8z" fill="#eee"/><path d="M-9-34q-2-24 4-32h12q5 8 3 32z" fill="#f2c230"/><path d="M-5-66h12l-2 5H-3z" fill="#d9a514"/><path d="M6-60l14 10-2 4-14-8zM-6-60l-10 14 4 2 10-12z" fill="#f2c230"/><circle cx="19" cy="-47" r="3" fill="#e0b48a"/><circle cx="-14" cy="-44" r="3" fill="#e0b48a"/><circle cx="4" cy="-76" r="9" fill="#e0b48a"/><path d="M-5-79q2-10 12-8 5 2 5 6l-8-2-5 6z" fill="#5a3a22"/><circle cx="8" cy="-77" r="1.3" fill="#222"/><ellipse cx="9" cy="-71" rx="1.8" ry="2.4" fill="#5a2020"/></svg>';
+  const SVG_JEFE='<svg viewBox="-40 -95 80 100"><ellipse cx="0" cy="0" rx="28" ry="5" fill="#000" opacity=".55"/><path d="M-18 0l3-36h12l-1 36zM5 0l-1-36h12l4 36z" fill="#241a1a"/><path d="M-26-32q-8-34 8-50h36q14 16 6 50z" fill="#4a1626"/><path d="M-24-42h50" stroke="#8a8a8a" stroke-width="4" stroke-dasharray="5 3"/><path d="M-18-80l-7-11 11 6zM20-80l8-11-2 13zM1-84l3-11 4 11z" fill="#d9d2bf"/><path d="M16-74l22 18-4 8-22-14zM-20-70l-10 30 8 2 8-26z" fill="#5d6b55"/><circle cx="37" cy="-51" r="8" fill="#4e5a47"/><circle cx="-27" cy="-36" r="8" fill="#4e5a47"/><circle cx="2" cy="-84" r="11" fill="#5d6b55"/><circle cx="-2" cy="-86" r="2.4" fill="#ffde3b"/><circle cx="7" cy="-86" r="2.4" fill="#ffde3b"/><path d="M-4-78h12M-1-80v4M2-80v4M5-80v4" stroke="#2a1a14" stroke-width="1.4"/></svg>';
   const TYPES={
     normal:{n:'Normal',svg:SVG_NORMAL,sz:1,v:[40,60],hp:1,sw:.55},
     rapido:{n:'Rápido',svg:SVG_RAPIDO,sz:.8,v:[150,200],hp:1,sw:.16},
-    tanque:{n:'Tanque',svg:SVG_TANQUE,sz:1.3,v:[20,28],hp:3,sw:.8}};
+    tanque:{n:'Tanque',svg:SVG_TANQUE,sz:1.3,v:[20,28],hp:3,sw:.8},
+    // Modo veterano (más de 3 partidas): civiles que no hay que disparar y jefe final.
+    civil:{n:'Civil',svg:SVG_CIVIL,sz:.85,v:[90,120],hp:1,sw:.2},
+    jefe:{n:'Jefe final',svg:SVG_JEFE,sz:2,v:[22,28],hp:8,sw:.9}};
   const rnd=(a,b)=>a+Math.random()*(b-a);
   const SPLAT='<svg viewBox="0 0 70 70"><g fill="#b3150f"><circle cx="35" cy="35" r="16"/><circle cx="14" cy="22" r="6"/><circle cx="56" cy="18" r="5"/><circle cx="58" cy="50" r="7"/><circle cx="18" cy="54" r="4"/></g></svg>';
   const isMob=()=>matchMedia('(pointer:coarse)').matches;
@@ -35,22 +54,23 @@
   const goCover=(z,c)=>{z.cover=c;z.tx=c.x+(c.w-z.bw)/2;z.dir=z.tx>z.x?1:-1;z.y=c.base-z.bh-7;/* pies un poco por encima del borde inferior de la cobertura */z.state='walk';z.peeks=0;z.maxPeeks=2+Math.floor(Math.random()*2);flip(z)};
   // Qué puede salir según los segundos que llevas: al principio solo normales.
   const pickType=el=>{const p=['normal','normal','normal'];if(el>=3)p.push('rapido','rapido');if(el>=6)p.push('tanque');if(el>=12)p.push('rapido','tanque');return p[Math.floor(Math.random()*p.length)]};
-  const spawnZ=()=>{
-    const el=DUR-left,mob=isMob(),t=TYPES[pickType(el)],w=R.clientWidth,h=R.clientHeight;
+  const spawnZ=forced=>{
+    const el=dur-left,mob=isMob(),t=TYPES[forced||pickType(el)],w=R.clientWidth,h=R.clientHeight,boss=t===TYPES.jefe;
     // Algunos normales se esconden tras la valla o los bidones y asoman (a partir de los 3 s).
     const hide=t===TYPES.normal&&el>=3&&Math.random()<.5;
     // Todos pisan el suelo: carril delantero (por delante de las coberturas) o de fondo (por detrás).
     let k,base,zi;
     if(hide){k=.9;zi=1}
-    else if(Math.random()<.35){k=1;base=h-10;zi=3}
+    else if(boss||Math.random()<.35){k=1;base=h-10;zi=3}
     else{const d=Math.random();k=.72+.13*(1-d);base=h-48-d*18;zi=1}
     k*=t.sz*(mob?.85:1);
     const bw=64*k,bh=96*k,dir=Math.random()<.5?1:-1;
-    const b=document.createElement('button');b.type='button';b.className='tgt walking';b.setAttribute('aria-label','Zombie '+t.n);
+    const b=document.createElement('button');b.type='button';b.className='tgt walking';b.setAttribute('aria-label',t===TYPES.civil?'Civil':'Zombie '+t.n);
     b.innerHTML='<div class="zb">'+t.svg+'</div>'+(t.hp>1?'<div class="hp">'+'<i></i>'.repeat(t.hp)+'</div>':'');
     b.style.width=bw+'px';b.style.height=bh+'px';b.style.zIndex=zi;b.style.setProperty('--sw',t.sw+'s');
     const z={b,t,hide,hp:t.hp,bw,bh,dir,x:dir>0?-bw:w,y:base-bh,v:rnd(...t.v)*(mob?1.15:1)*Math.max(1,w/520), // en pantallas anchas cruzan más rápido
       state:'walk',stun:0,timer:0,peeks:0,dead:false,gone:false};
+    if(boss){z.x=dir>0?-bw*.3:w-bw*.7;z.v=w*rnd(.015,.02);z.entry=true;z.tx=w/2-bw/2-dir*w*.12;banner('¡Jefe final!')} // el jefe entra deprisa hasta cerca del centro y luego avanza despacio
     if(hide){b.classList.add('hider');const cs=covers();goCover(z,cs[Math.floor(Math.random()*cs.length)])}else flip(z);
     b.style.left=z.x+'px';b.style.top=z.y+'px';
     b.addEventListener('pointerdown',e=>{e.preventDefault();hitZ(z,e)});
@@ -60,22 +80,33 @@
     if(z.dead||!run)return;
     const rr=R.getBoundingClientRect(),x=e.clientX-rr.left,y=e.clientY-rr.top;
     fx('splat',x,y,SPLAT,600);
-    z.hp--;
-    if(z.hp>0){ // aguanta: retrocede un poco y pierde una marca de vida
-      z.stun=.35;z.x-=z.dir*12;const pips=z.b.querySelectorAll('.hp i');if(pips[z.hp])pips[z.hp].classList.add('off');
-      z.b.classList.add('hurt');setTimeout(()=>z.b.classList.remove('hurt'),260);return;
+    if(z.t===TYPES.civil){ // ¡era un civil!: resta y corta la racha
+      streak=0;z.dead=true;addPts(PTS.civil,x,y-24);fx('plus minus',x,y-50,'¡Civil!',900);
+      z.b.classList.remove('walking');z.b.style.setProperty('--fall',(z.dir>0?-1:1)*85+'deg');z.b.classList.add('dead');setTimeout(()=>{z.b.remove();z.gone=true},800);return;
     }
-    z.dead=true;score++;sc.textContent=score;fx('plus',x,y-24,'+1',800);
+    hits++;streak++;bestStreak=Math.max(bestStreak,streak);
+    z.hp--;
+    if(z.hp>0){ // aguanta: retrocede un poco, pierde una marca de vida y el impacto ya puntúa
+      z.stun=.35;z.x-=z.dir*12;const pips=z.b.querySelectorAll('.hp i');if(pips[z.hp])pips[z.hp].classList.add('off');
+      z.b.classList.add('hurt');setTimeout(()=>z.b.classList.remove('hurt'),260);
+      if(z.t===TYPES.tanque)addPts(PTS.tanqueImpacto*mult(),x,y-24);else showScore();return;
+    }
+    const base=z.t===TYPES.jefe?PTS.jefe:z.t===TYPES.tanque?PTS.tanqueAbatido:z.t===TYPES.rapido?PTS.rapido:PTS.normal;
+    z.dead=true;kills++;addPts((base+(z.crouched?PTS.bonoEscondido:0))*mult(),x,y-24); // +5 si ya se había agachado antes
     z.b.classList.remove('walking','up','down');z.b.style.setProperty('--fall',(z.dir>0?-1:1)*85+'deg');z.b.classList.add('dead');
     setTimeout(()=>{z.b.remove();z.gone=true},800);
   };
   const loop=ts=>{
     if(!run)return;
     const dt=Math.min(.05,last?(ts-last)/1000:0);last=ts;
-    const w=R.clientWidth,el=DUR-left,mob=isMob();
+    const w=R.clientWidth,el=dur-left,mob=isMob();
     // Siempre hay unos cuantos zombies en la calle, y cada vez más.
     nextSpawn-=dt;
-    const alive=zs.filter(z=>!z.dead).length,cap=2+Math.floor(el/6)+(mob?1:0);
+    if(veteran){
+      while(civAt.length&&el>=civAt[0]){civAt.shift();spawnZ('civil')}
+      if(!bossOut&&left<=10){bossOut=true;spawnZ('jefe')}
+    }
+    const alive=zs.filter(z=>!z.dead&&z.t!==TYPES.civil&&z.t!==TYPES.jefe).length,cap=2+Math.floor(el/6)+(mob?1:0);
     if(nextSpawn<=0&&alive<cap){spawnZ();nextSpawn=Math.max(.3,rnd(.5,1.1)-el*.02)}
     for(const z of zs){
       if(z.dead)continue;
@@ -91,13 +122,14 @@
           }else{z.state='hide';z.timer=rnd(.8,1.5)}
         }
       }else{
-        z.x+=z.dir*z.v*dt;
-        if(z.hide&&z.state==='walk'&&(z.dir>0?z.x>=z.tx:z.x<=z.tx)){z.x=z.tx;z.state='hide';z.timer=rnd(.5,1)}
+        z.x+=z.dir*(z.entry?w*.35:z.v)*dt; // el jefe: entrada rápida y luego muy lento
+        if(z.entry&&(z.dir>0?z.x>=z.tx:z.x<=z.tx))z.entry=false;
+        if(z.hide&&z.state==='walk'&&(z.dir>0?z.x>=z.tx:z.x<=z.tx)){z.x=z.tx;z.state='hide';z.crouched=true;z.timer=rnd(.5,1)}
       }
       const moving=z.stun<=0&&(z.state==='walk'||z.state==='leave');
       z.b.classList.toggle('walking',moving);z.b.classList.toggle('down',z.state==='hide');z.b.classList.toggle('up',z.state==='peek');
       z.b.style.left=z.x+'px';z.b.style.top=z.y+'px';
-      if(z.x<-z.bw-20||z.x>w+20){z.dead=true;z.gone=true;z.b.remove()} // se ha escapado
+      if(z.x<-z.bw-20||z.x>w+20){z.dead=true;z.gone=true;z.b.remove();if(z.t!==TYPES.civil&&z.t!==TYPES.jefe)addPts(PTS.escapado,Math.min(w-30,Math.max(30,z.x)),R.clientHeight-90)} // se ha escapado
     }
     zs=zs.filter(z=>!z.gone);
     raf=requestAnimationFrame(loop);
@@ -106,19 +138,22 @@
   R.addEventListener('pointerdown',e=>{
     if(!run||e.target.closest('.over'))return;
     const rr=R.getBoundingClientRect(),x=e.clientX-rr.left,y=e.clientY-rr.top;
-    fx('shot',x,y,'',320);
-    if(!e.target.closest('.tgt'))fx('dust',x,y,'',450);
+    fx('shot',x,y,'',320);shots++;
+    if(!e.target.closest('.tgt')){fx('dust',x,y,'',450);streak=0;addPts(PTS.fallo,x,y-20)} // fallo: resta y corta la racha
     R.classList.remove('kick');void R.offsetWidth;R.classList.add('kick');
   });
   const end=()=>{
     run=false;clearInterval(tick);cancelAnimationFrame(raf);R.querySelectorAll('.tgt').forEach(t=>t.remove());zs=[];
-    const rec=score>best;if(rec){best=score;try{localStorage.setItem('zbest',best)}catch(e){}}
-    ot.textContent=score+' zombies abatidos';
-    om.textContent=(score>=45?'Nivel leyenda. El resto del escuadrón ya puede ir tranquilo.':score>=27?'Nada mal. Los zombies empiezan a preocuparse.':score>=12?'Aprobado justo. Toca seguir entrenando.':'Te han comido. Menos mal que esto era solo el entrenamiento.')+(rec?' ¡Tu mejor partida en este móvil!':'');
+    const rec=score>best;if(rec){best=score;try{localStorage.setItem('zbestpts',best)}catch(e){}}
+    ot.textContent=score+' puntos';
+    const prec=shots?Math.round(hits/shots*100):0;
+    document.getElementById('od').textContent='Zombies abatidos: '+kills+' · Precisión: '+prec+' % · Mejor racha: '+bestStreak;
+    om.textContent=(score>=600?'Nivel leyenda. El resto del escuadrón ya puede ir tranquilo.':score>=350?'Nada mal. Los zombies empiezan a preocuparse.':score>=150?'Aprobado justo. Toca seguir entrenando.':'Te han comido. Menos mal que esto era solo el entrenamiento.')+(rec?' ¡Tu mejor partida en este móvil!':'');
     go.textContent='Otra vez';ov.style.display='grid';
-    saveRecord(score);
+    saveRecord(score,kills);vetInfo();
   };
-  go.addEventListener('click',()=>{score=0;left=DUR;sc.textContent=0;tm.textContent=DUR;ov.style.display='none';run=true;
+  go.addEventListener('click',()=>{score=0;kills=hits=shots=streak=bestStreak=0;
+    veteran=myBest()>=VET_PTS;dur=veteran?DUR_VET:DUR;bossOut=false;civAt=veteran?[rnd(6,18),rnd(20,32)]:[];showScore();document.getElementById('od').textContent='';left=dur;tm.textContent=dur;ov.style.display='none';run=true;
     zs=[];last=0;nextSpawn=0;raf=requestAnimationFrame(loop);
     tick=setInterval(()=>{left--;tm.textContent=left;if(left<=0)end()},1000);});
   const btn=document.getElementById('ok'),st=document.getElementById('stamp'),msg=document.getElementById('msg');
@@ -173,22 +208,22 @@
     const rk=document.getElementById('rk'),me=yo.value,got={};ranking.forEach(r=>got[r.nombre]=r.record);
     const pt={};ranking.forEach(r=>pt[r.nombre]=r.partidas||0);
     const all=Object.values(HN).concat(got['Mirón']!==undefined?['Mirón']:[]).map(n=>({nombre:n,record:got[n]})).sort((a,b)=>(b.record??-1)-(a.record??-1));
-    const slot=(r,i)=>{const has=r&&r.record!==undefined;return `<div class="pd p${i+1}${has?'':' empty'}${has&&r.nombre===me?' me':''}"><span class="nm">${has?esc(r.nombre):'—'}</span><span class="z">${has?r.record+'<small>zombies</small>':'&nbsp;'}</span><span class="pt">${has?pt[r.nombre]+(pt[r.nombre]===1?' partida':' partidas'):'&nbsp;'}</span><div class="step">${i+1}</div></div>`};
+    const slot=(r,i)=>{const has=r&&r.record!==undefined;return `<div class="pd p${i+1}${has?'':' empty'}${has&&r.nombre===me?' me':''}"><span class="nm">${has?esc(r.nombre):'—'}</span><span class="z">${has?r.record+'<small>puntos</small>':'&nbsp;'}</span><span class="pt">${has?pt[r.nombre]+(pt[r.nombre]===1?' partida':' partidas'):'&nbsp;'}</span><div class="step">${i+1}</div></div>`};
     document.getElementById('pod').innerHTML=[1,0,2].map(i=>slot(all[i],i)).join('');
     const restR=all.slice(3);
-    rk.innerHTML=restR.map((r,j)=>{const i=j+3;const has=r.record!==undefined;return `<li class="${r.nombre===me?'me ':''}${has?'':'zero'}"><span class="pos">${has?i+1+'.º':'–'}</span><span class="nm">${esc(r.nombre)}</span><span class="pts">${has?r.record+'<small>zombies · '+pt[r.nombre]+(pt[r.nombre]===1?' partida':' partidas')+'</small>':'<small>sin entrenar</small>'}</span></li>`}).join('');
+    rk.innerHTML=restR.map((r,j)=>{const i=j+3;const has=r.record!==undefined;return `<li class="${r.nombre===me?'me ':''}${has?'':'zero'}"><span class="pos">${has?i+1+'.º':'–'}</span><span class="nm">${esc(r.nombre)}</span><span class="pts">${has?r.record+'<small>puntos · '+pt[r.nombre]+(pt[r.nombre]===1?' partida':' partidas')+'</small>':'<small>sin entrenar</small>'}</span></li>`}).join('');
   };
-  const saveRecord=pts=>{
+  const saveRecord=(pts,zombies)=>{
     if(!ready)return;
-    fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({tipo:'record',nombre:yo.value||'Mirón',puntos:pts,dispositivo:matchMedia('(pointer:coarse)').matches?'Móvil':'PC'})})
-      .then(r=>r.json()).then(d=>{if(!d.ok)return;ranking=d.ranking||[];renderRank();const who=yo.value||'Mirón',mine=ranking.find(r=>r.nombre===who);
-        if(mine){const pos=ranking.findIndex(r=>r.nombre===who)+1;om.textContent+=yo.value?' Tu récord: '+mine.record+' · '+pos+'.º del escuadrón.':' Guardada a nombre de «Mirón» ('+pos+'.º). Entra con tu QR para que cuente a tu nombre.'}}).catch(()=>{});
+    fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({tipo:'record',nombre:yo.value||'Mirón',puntos:pts,zombies:zombies,dispositivo:matchMedia('(pointer:coarse)').matches?'Móvil':'PC'})})
+      .then(r=>r.json()).then(d=>{if(!d.ok)return;ranking=d.ranking||[];renderRank();vetInfo();const who=yo.value||'Mirón',mine=ranking.find(r=>r.nombre===who);
+        if(mine){const pos=ranking.findIndex(r=>r.nombre===who)+1;om.textContent+=yo.value?' Tu récord: '+mine.record+' puntos · '+pos+'.º del escuadrón.':' Guardada a nombre de «Mirón» ('+pos+'.º). Entra con tu QR para que cuente a tu nombre.'}}).catch(()=>{});
   };
   const mine=()=>{const r=resp.find(x=>x.nombre===yo.value);if(!r)return;accepted();sel.clear();cal.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));
     r.fechas.forEach(k=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return;sel.set(k,fk(k));const c=cal.querySelector(`[data-k="${k}"]`);if(c)c.setAttribute('aria-pressed','true')});upd();};
   const ready=API.startsWith('https://');
   if(!ready){avn.textContent='La disponibilidad aún no está conectada.';renderRank();}
-  else fetch(API).then(r=>r.json()).then(d=>{resp=d.respuestas||[];ranking=d.ranking||[];render();renderRank();mine()}).catch(()=>{avn.textContent='No se han podido cargar las respuestas. Prueba a recargar la página.'});
+  else fetch(API).then(r=>r.json()).then(d=>{resp=d.respuestas||[];ranking=d.ranking||[];render();renderRank();mine();vetInfo()}).catch(()=>{avn.textContent='No se han podido cargar las respuestas. Prueba a recargar la página.'});
   sv.addEventListener('click',()=>{
     if(!yo.value){pick.hidden=false;return}
     if(!ready){sum.textContent='La disponibilidad aún no está conectada.';return}

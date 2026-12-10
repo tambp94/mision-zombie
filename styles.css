@@ -185,3 +185,16 @@ footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);
 .pick-k{margin:0 0 6px}
 .band-tight{padding-block:clamp(20px,4vw,32px)}
 .hud-r{text-align:right}
+
+/* Puntos: racha en el marcador, puntos negativos y desglose final */
+.racha{display:block;font:600 14px Archivo,sans-serif;font-style:normal;color:#ffd76a;min-height:1.2em}
+.racha.x3{color:#ff6a3c}
+.plus.minus{color:#ff5a4a;font-size:18px}
+.od{font:600 15px Archivo,sans-serif;color:var(--ink)}
+.od:empty{display:none}
+
+/* Modo veterano: aviso en la pantalla de inicio y cartel del jefe final */
+.ov2{font:14px Archivo,sans-serif;color:#ffd76a;max-width:26em}
+.ov2:empty{display:none}
+.banner{position:absolute;left:50%;top:38%;z-index:4;transform:translate(-50%,-50%);font-family:Anton,Impact,sans-serif;font-size:clamp(30px,7vw,46px);color:#ff3b2e;text-shadow:0 3px 0 #000;pointer-events:none;white-space:nowrap;animation:banner 1.6s ease-out forwards}
+@keyframes banner{0%{transform:translate(-50%,-50%) scale(1.6);opacity:0}15%{transform:translate(-50%,-50%) scale(1);opacity:1}80%{opacity:1}100%{opacity:0}}
