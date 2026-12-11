@@ -22,13 +22,16 @@ h1{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(44px,8vw,
 .fog{animation:fog 18s ease-in-out infinite alternate}.f2{animation-duration:24s;animation-direction:alternate-reverse}
 @keyframes fog{from{transform:translateX(-80px)}to{transform:translateX(80px)}}
 @keyframes fl{0%,92%,100%{opacity:1}93%{opacity:.35}94%{opacity:1}96%{opacity:.5}}
-.order{position:relative;max-width:880px;margin:-56px auto 0;padding:0 max(4vw,12px) 48px}
+.order{position:relative;max-width:1040px;margin:-56px auto 0;padding:0 max(4vw,12px) 48px} /* mismo ancho que las secciones de abajo */
 .paper{position:relative;background:var(--paper);color:var(--pink);border-radius:4px;padding:clamp(24px,4vw,44px);box-shadow:0 18px 40px #000a;background-image:repeating-linear-gradient(0deg,transparent 0 31px,#00000008 31px 32px)}
 .paper::before{content:"";position:absolute;inset:10px;border:1.5px dashed #1b1a1755;border-radius:2px;pointer-events:none}
 .lead{font-size:clamp(18px,2.4vw,21px);line-height:1.45;margin:0 0 24px;max-width:36em}
 .lead b{color:var(--red)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:2px;background:#1b1a1730;border:2px solid var(--pink);margin:0 0 26px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:#1b1a1730;border:2px solid var(--pink);margin:0 0 26px}
 .cell{background:var(--paper);padding:14px 16px}
+/* Cuadros de la invitación: 4 en fila en pantallas anchas, 2×2 en tablet y en columna en el móvil */
+@media(min-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:480px){.grid{grid-template-columns:minmax(0,1fr)}}
 .cell span{display:block;font-family:"Special Elite",monospace;font-size:14px;color:#5b574f}
 .cell strong{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:26px;line-height:1.1;margin-top:4px}
 h2{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:28px;line-height:1.1;margin:0 0 10px}
@@ -44,8 +47,8 @@ button:hover{background:#e8352c}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 #7d120d}
 button:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
 .msg{font-family:"Special Elite",monospace;font-size:15px;color:#5b574f}
-.paper .head-row{padding-right:clamp(0px,20vw,170px)}
-@media(max-width:600px){.paper .head-row{padding-right:0}.stamp{position:static;display:inline-block;margin:0 0 14px}}
+.paper .head-row{padding-right:clamp(0px,24vw,240px)} /* hueco para el sello */
+@media(max-width:720px){.paper .head-row{padding-right:0}.stamp{position:static;display:inline-block;margin:4px 0 22px 6px}}
 .dates{display:none;margin-top:26px;padding-top:22px;border-top:2px dashed #1b1a1740}
 .dates.open{display:block;animation:hit2 .3s ease-out}
 @keyframes hit2{from{opacity:0;transform:translateY(8px)}}
@@ -261,3 +264,9 @@ footer{text-align:center;font-family:"Special Elite",monospace;color:var(--dim);
 
 /* El botón de pantalla completa solo se ve en las pantallas de inicio y final, no mientras se juega */
 .range.playing .fsb{display:none}
+
+/* Espaciado coherente dentro de la invitación: la misma separación entre todos los bloques */
+.paper{--gap:clamp(28px,4vw,40px)}
+.paper .lead,.paper .grid,.paper ol,.paper .how{margin-bottom:var(--gap)}
+.paper h2{margin-bottom:12px}
+.paper .dates{margin-top:var(--gap);padding-top:var(--gap)}
